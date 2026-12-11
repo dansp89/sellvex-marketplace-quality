@@ -1,0 +1,947 @@
+{
+  "rotulo": "200",
+  "cenario": "entregador",
+  "classe": "transactional-write",
+  "orcamento_p95_ms": 300,
+  "rps_max_no_orcamento": 1500.5,
+  "quebra": "p95 483.0 ms > 300 ms; descartadas 611",
+  "gerador_saturou_antes": false,
+  "memoria_ociosa_mb": {
+    "dev-idp": 50.9,
+    "commerce-api": 104.8,
+    "transaction-api": 104.8,
+    "worker": 48.9,
+    "valkey": 6.3,
+    "seaweedfs": 89.4,
+    "control-plane-api": 57.1,
+    "otel-collector": 28.4,
+    "postgres": 8080.8,
+    "nats": 192.4,
+    "mailpit": 23.1
+  },
+  "conexoes_ociosas": {
+    "transaction-api": 10,
+    "worker": 10,
+    "commerce-api": 10,
+    "control-plane-api": 3,
+    "local": 1
+  },
+  "sut_cpus": "0-5",
+  "k6_cpus": "6,7",
+  "degraus": [
+    {
+      "cenario": "entregador",
+      "taxa_alvo_iter_s": 50,
+      "duracao_s": 20,
+      "rps": 50.5,
+      "iteracoes": 1001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 1.998682,
+      "p95_ms": 3.763093,
+      "p99_ms": 4.254945299999999,
+      "p95_pior_endpoint_ms": 3.768131,
+      "erro": 0,
+      "bytes_recebidos_por_req": 124.675568743818,
+      "bytes_enviados_por_req": 1085.375865479723,
+      "endpoints": {
+        "PUT /courier/location": {
+          "requisicoes": 1001,
+          "p50_ms": 1.995103,
+          "p95_ms": 3.768131,
+          "p99_ms": 4.256765,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.006,
+        "transaction-api": 1.379,
+        "control-plane-api": 0.002,
+        "worker": 0.443,
+        "postgres": 3.737,
+        "nats": 1.144,
+        "valkey": 0.169,
+        "dev-idp": 0.027,
+        "otel-collector": 0.049
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0,
+        "transaction-api": 0.064,
+        "control-plane-api": 0,
+        "worker": 0.021,
+        "postgres": 0.173,
+        "nats": 0.053,
+        "valkey": 0.008,
+        "dev-idp": 0.001,
+        "otel-collector": 0.002
+      },
+      "memoria_max_mb": {
+        "commerce-api": 129.2,
+        "transaction-api": 134.2,
+        "control-plane-api": 56.5,
+        "worker": 48.2,
+        "postgres": 7498.8,
+        "nats": 277.5,
+        "valkey": 6.6,
+        "dev-idp": 52.4,
+        "otel-collector": 35.7
+      },
+      "banco": {
+        "consultas_por_req": 5.076162215628091,
+        "tempo_banco_ms_por_req": 0.7984795667655785,
+        "transacoes_por_req": 7.756676557863502,
+        "acerto_cache": 0.9885152806062125,
+        "blocos_lidos_disco": 3254,
+        "wal_bytes_por_req": 245.8545994065282,
+        "wal_bytes_total": 248559,
+        "crescimento_banco_bytes": 8192,
+        "linhas_inseridas": 10,
+        "linhas_lidas_por_req": 5527.081107814046,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 2,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 20,
+            "total_ms": 578.8,
+            "media_ms": 28.939,
+            "query": "SELECT t.source_id, t.rule_id, t.currency, COALESCE(sum(e.amount) FILTER (WHERE e.direction = 'debit'), 0)::bigint AS total, EXISTS (SELECT "
+          },
+          {
+            "calls": 1001,
+            "total_ms": 93.1,
+            "media_ms": 0.093,
+            "query": "UPDATE couriers.couriers SET full_name = $1, phone = $2, tax_id = $3, vehicle = $4, status = $5, reason = $6, online = $7, latitude = $8, lo"
+          },
+          {
+            "calls": 1001,
+            "total_ms": 62.4,
+            "media_ms": 0.062,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 1001,
+            "total_ms": 35.6,
+            "media_ms": 0.036,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 1,
+            "total_ms": 21.8,
+            "media_ms": 21.814,
+            "query": "DELETE FROM platform.outbox WHERE published_at IS NOT NULL AND published_at < now() - make_interval(secs => $1)"
+          },
+          {
+            "calls": 21,
+            "total_ms": 15,
+            "media_ms": 0.716,
+            "query": "SELECT p.id, p.organization_id, p.store_id, p.currency, p.status, p.captured_amount, p.refunded_amount, p.updated_at, EXISTS (SELECT 1 FROM"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.016,
+        "cpu_pico_fracao": 0.021,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "entregador",
+      "taxa_alvo_iter_s": 100,
+      "duracao_s": 20,
+      "rps": 100.5,
+      "iteracoes": 2001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 1.703771,
+      "p95_ms": 2.5038925,
+      "p99_ms": 5.028320600000015,
+      "p95_pior_endpoint_ms": 2.482925,
+      "erro": 0,
+      "bytes_recebidos_por_req": 120.36151168572849,
+      "bytes_enviados_por_req": 1089.4927896568872,
+      "endpoints": {
+        "PUT /courier/location": {
+          "requisicoes": 2001,
+          "p50_ms": 1.701023,
+          "p95_ms": 2.482925,
+          "p99_ms": 5.044257,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0,
+        "transaction-api": 1.028,
+        "control-plane-api": 0.008,
+        "worker": 0.061,
+        "postgres": 1.7,
+        "nats": 0.537,
+        "valkey": 0.103,
+        "dev-idp": 0.012,
+        "otel-collector": 0.021
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0,
+        "transaction-api": 0.094,
+        "control-plane-api": 0.001,
+        "worker": 0.006,
+        "postgres": 0.156,
+        "nats": 0.049,
+        "valkey": 0.009,
+        "dev-idp": 0.001,
+        "otel-collector": 0.002
+      },
+      "memoria_max_mb": {
+        "commerce-api": 129.2,
+        "transaction-api": 121.1,
+        "control-plane-api": 56.5,
+        "worker": 47.3,
+        "postgres": 7482.3,
+        "nats": 278.4,
+        "valkey": 6.6,
+        "dev-idp": 52.5,
+        "otel-collector": 35
+      },
+      "banco": {
+        "consultas_por_req": 3.0412729985082048,
+        "tempo_banco_ms_por_req": 0.15773719443063158,
+        "transacoes_por_req": 2.0472401790154153,
+        "acerto_cache": 0.9998008874729776,
+        "blocos_lidos_disco": 7,
+        "wal_bytes_por_req": 229.71456986573844,
+        "wal_bytes_total": 461956,
+        "crescimento_banco_bytes": 8192,
+        "linhas_inseridas": 10,
+        "linhas_lidas_por_req": 9.115862754848335,
+        "conexoes_max": {
+          "transaction-api": 7,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 2,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 2001,
+            "total_ms": 161.1,
+            "media_ms": 0.081,
+            "query": "UPDATE couriers.couriers SET full_name = $1, phone = $2, tax_id = $3, vehicle = $4, status = $5, reason = $6, online = $7, latitude = $8, lo"
+          },
+          {
+            "calls": 2001,
+            "total_ms": 94.6,
+            "media_ms": 0.047,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 2001,
+            "total_ms": 56.2,
+            "media_ms": 0.028,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 2011,
+            "total_ms": 1.9,
+            "media_ms": 0.001,
+            "query": "begin"
+          },
+          {
+            "calls": 44,
+            "total_ms": 1.5,
+            "media_ms": 0.035,
+            "query": "UPDATE platform.outbox SET claimed_until = now() + make_interval(secs => $2), attempts = attempts + 1 WHERE id IN ( SELECT id FROM platform."
+          },
+          {
+            "calls": 2011,
+            "total_ms": 1.2,
+            "media_ms": 0.001,
+            "query": "commit"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.024,
+        "cpu_pico_fracao": 0.031,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "entregador",
+      "taxa_alvo_iter_s": 200,
+      "duracao_s": 20,
+      "rps": 200.6,
+      "iteracoes": 4001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 1.60223,
+      "p95_ms": 2.3389860000000002,
+      "p99_ms": 3.7350673000000003,
+      "p95_pior_endpoint_ms": 2.323174,
+      "erro": 0,
+      "bytes_recebidos_por_req": 118.18673647469458,
+      "bytes_enviados_por_req": 1091.783096484667,
+      "endpoints": {
+        "PUT /courier/location": {
+          "requisicoes": 4001,
+          "p50_ms": 1.601735,
+          "p95_ms": 2.323174,
+          "p99_ms": 3.73563,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.001,
+        "transaction-api": 0.934,
+        "control-plane-api": 0.001,
+        "worker": 0.111,
+        "postgres": 1.32,
+        "nats": 0.261,
+        "valkey": 0.045,
+        "dev-idp": 0.007,
+        "otel-collector": 0.013
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0,
+        "transaction-api": 0.171,
+        "control-plane-api": 0,
+        "worker": 0.02,
+        "postgres": 0.242,
+        "nats": 0.048,
+        "valkey": 0.008,
+        "dev-idp": 0.001,
+        "otel-collector": 0.002
+      },
+      "memoria_max_mb": {
+        "commerce-api": 129.2,
+        "transaction-api": 121.9,
+        "control-plane-api": 56.5,
+        "worker": 47.3,
+        "postgres": 7467.1,
+        "nats": 278.2,
+        "valkey": 6.6,
+        "dev-idp": 52.6,
+        "otel-collector": 35.5
+      },
+      "banco": {
+        "consultas_por_req": 3.524806781351284,
+        "tempo_banco_ms_por_req": 0.27015508626277723,
+        "transacoes_por_req": 2.537771129394166,
+        "acerto_cache": 0.9995691232817053,
+        "blocos_lidos_disco": 93,
+        "wal_bytes_por_req": 236.5826477187734,
+        "wal_bytes_total": 948933,
+        "crescimento_banco_bytes": 16384,
+        "linhas_inseridas": 10,
+        "linhas_lidas_por_req": 1069.028920468711,
+        "conexoes_max": {
+          "transaction-api": 5,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 2,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 20,
+            "total_ms": 458.4,
+            "media_ms": 22.922,
+            "query": "SELECT t.source_id, t.rule_id, t.currency, COALESCE(sum(e.amount) FILTER (WHERE e.direction = $4), $5)::bigint AS total, EXISTS (SELECT $6 F"
+          },
+          {
+            "calls": 4001,
+            "total_ms": 307.9,
+            "media_ms": 0.077,
+            "query": "UPDATE couriers.couriers SET full_name = $1, phone = $2, tax_id = $3, vehicle = $4, status = $5, reason = $6, online = $7, latitude = $8, lo"
+          },
+          {
+            "calls": 4001,
+            "total_ms": 172.5,
+            "media_ms": 0.043,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 4001,
+            "total_ms": 108.2,
+            "media_ms": 0.027,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 1972,
+            "total_ms": 14.5,
+            "media_ms": 0.007,
+            "query": "SELECT id, organization_id, store_id, source_type, source_id, kind, status, currency, expected_amount, actual_amount, detail, opened_at, las"
+          },
+          {
+            "calls": 21,
+            "total_ms": 14.2,
+            "media_ms": 0.674,
+            "query": "SELECT p.id, p.organization_id, p.store_id, p.currency, p.status, p.captured_amount, p.refunded_amount, p.updated_at, EXISTS (SELECT $1 FROM"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.042,
+        "cpu_pico_fracao": 0.053,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "entregador",
+      "taxa_alvo_iter_s": 400,
+      "duracao_s": 20,
+      "rps": 400.6,
+      "iteracoes": 8001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 1.487816,
+      "p95_ms": 2.2678865,
+      "p99_ms": 4.224529199999993,
+      "p95_pior_endpoint_ms": 2.257476,
+      "erro": 0,
+      "bytes_recebidos_por_req": 117.09486955436275,
+      "bytes_enviados_por_req": 1093.377980277119,
+      "endpoints": {
+        "PUT /courier/location": {
+          "requisicoes": 8001,
+          "p50_ms": 1.48733,
+          "p95_ms": 2.257476,
+          "p99_ms": 4.207674,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0,
+        "transaction-api": 0.872,
+        "control-plane-api": 0,
+        "worker": 0.015,
+        "postgres": 0.844,
+        "nats": 0.154,
+        "valkey": 0.026,
+        "dev-idp": 0.003,
+        "otel-collector": 0.011
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0,
+        "transaction-api": 0.319,
+        "control-plane-api": 0,
+        "worker": 0.005,
+        "postgres": 0.308,
+        "nats": 0.056,
+        "valkey": 0.01,
+        "dev-idp": 0.001,
+        "otel-collector": 0.004
+      },
+      "memoria_max_mb": {
+        "commerce-api": 129.2,
+        "transaction-api": 130.1,
+        "control-plane-api": 56.5,
+        "worker": 47.1,
+        "postgres": 7478,
+        "nats": 278.9,
+        "valkey": 6.6,
+        "dev-idp": 52.7,
+        "otel-collector": 36.3
+      },
+      "banco": {
+        "consultas_por_req": 3.010735239046311,
+        "tempo_banco_ms_por_req": 0.14783369117463482,
+        "transacoes_por_req": 1.957308700536762,
+        "acerto_cache": 0.9702831537801506,
+        "blocos_lidos_disco": 3117,
+        "wal_bytes_por_req": 224.09936337535888,
+        "wal_bytes_total": 1795260,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 10,
+        "linhas_lidas_por_req": 12.759580576707028,
+        "conexoes_max": {
+          "transaction-api": 9,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 2,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 8001,
+            "total_ms": 587.7,
+            "media_ms": 0.073,
+            "query": "UPDATE couriers.couriers SET full_name = $1, phone = $2, tax_id = $3, vehicle = $4, status = $5, reason = $6, online = $7, latitude = $8, lo"
+          },
+          {
+            "calls": 8001,
+            "total_ms": 341.4,
+            "media_ms": 0.043,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 8001,
+            "total_ms": 248.7,
+            "media_ms": 0.031,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 1,
+            "total_ms": 27.3,
+            "media_ms": 27.319,
+            "query": "DELETE FROM platform.outbox WHERE published_at IS NOT NULL AND published_at < now() - make_interval(secs => $1)"
+          },
+          {
+            "calls": 8009,
+            "total_ms": 5.4,
+            "media_ms": 0.001,
+            "query": "begin"
+          },
+          {
+            "calls": 8009,
+            "total_ms": 4.5,
+            "media_ms": 0.001,
+            "query": "commit"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.073,
+        "cpu_pico_fracao": 0.091,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "entregador",
+      "taxa_alvo_iter_s": 800,
+      "duracao_s": 20,
+      "rps": 800.5,
+      "iteracoes": 16001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 1.667558,
+      "p95_ms": 5.4754855,
+      "p99_ms": 20.035384199999974,
+      "p95_pior_endpoint_ms": 5.476181,
+      "erro": 0,
+      "bytes_recebidos_por_req": 116.54781088001998,
+      "bytes_enviados_por_req": 1094.1578289925676,
+      "endpoints": {
+        "PUT /courier/location": {
+          "requisicoes": 16001,
+          "p50_ms": 1.667155,
+          "p95_ms": 5.476181,
+          "p99_ms": 20.042683,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0,
+        "transaction-api": 0.888,
+        "control-plane-api": 0,
+        "worker": 0.008,
+        "postgres": 0.751,
+        "nats": 0.074,
+        "valkey": 0.011,
+        "dev-idp": 0.002,
+        "otel-collector": 0.011
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0,
+        "transaction-api": 0.632,
+        "control-plane-api": 0,
+        "worker": 0.006,
+        "postgres": 0.535,
+        "nats": 0.053,
+        "valkey": 0.008,
+        "dev-idp": 0.001,
+        "otel-collector": 0.008
+      },
+      "memoria_max_mb": {
+        "commerce-api": 129.2,
+        "transaction-api": 145.8,
+        "control-plane-api": 56.5,
+        "worker": 46.9,
+        "postgres": 7483.9,
+        "nats": 278.4,
+        "valkey": 6.6,
+        "dev-idp": 52.8,
+        "otel-collector": 36.6
+      },
+      "banco": {
+        "consultas_por_req": 3.0056211354693647,
+        "tempo_banco_ms_por_req": 0.23034923302729318,
+        "transacoes_por_req": 2.0029979389169945,
+        "acerto_cache": 0.999955225968938,
+        "blocos_lidos_disco": 8,
+        "wal_bytes_por_req": 231.12784960339766,
+        "wal_bytes_total": 3700588,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 10,
+        "linhas_lidas_por_req": 4.273437012054213,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 2,
+          "local": 2
+        },
+        "top_consultas": [
+          {
+            "calls": 16001,
+            "total_ms": 1546.3,
+            "media_ms": 0.097,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 16001,
+            "total_ms": 1289.5,
+            "media_ms": 0.081,
+            "query": "UPDATE couriers.couriers SET full_name = $1, phone = $2, tax_id = $3, vehicle = $4, status = $5, reason = $6, online = $7, latitude = $8, lo"
+          },
+          {
+            "calls": 16001,
+            "total_ms": 843.6,
+            "media_ms": 0.053,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 16010,
+            "total_ms": 10.1,
+            "media_ms": 0.001,
+            "query": "commit"
+          },
+          {
+            "calls": 16010,
+            "total_ms": 9.3,
+            "media_ms": 0.001,
+            "query": "begin"
+          },
+          {
+            "calls": 10,
+            "total_ms": 2.2,
+            "media_ms": 0.223,
+            "query": "INSERT INTO identity.sessions (token_id, subject, issuer, actor_type, user_agent, ip, started_at, last_seen_at, expires_at) VALUES ($1, $2,"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.145,
+        "cpu_pico_fracao": 0.177,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "entregador",
+      "taxa_alvo_iter_s": 1500,
+      "duracao_s": 20,
+      "rps": 1500.5,
+      "iteracoes": 30001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 2.032075,
+      "p95_ms": 6.2036695,
+      "p99_ms": 12.389253500000022,
+      "p95_pior_endpoint_ms": 6.203957,
+      "erro": 0,
+      "bytes_recebidos_por_req": 116.29225950484822,
+      "bytes_enviados_por_req": 1094.5088467561893,
+      "endpoints": {
+        "PUT /courier/location": {
+          "requisicoes": 30001,
+          "p50_ms": 2.031966,
+          "p95_ms": 6.203957,
+          "p99_ms": 12.390801,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.001,
+        "transaction-api": 0.897,
+        "control-plane-api": 0,
+        "worker": 0.019,
+        "postgres": 0.776,
+        "nats": 0.044,
+        "valkey": 0.008,
+        "dev-idp": 0.001,
+        "otel-collector": 0.011
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.001,
+        "transaction-api": 1.19,
+        "control-plane-api": 0,
+        "worker": 0.025,
+        "postgres": 1.03,
+        "nats": 0.058,
+        "valkey": 0.01,
+        "dev-idp": 0.002,
+        "otel-collector": 0.014
+      },
+      "memoria_max_mb": {
+        "commerce-api": 129.2,
+        "transaction-api": 169.8,
+        "control-plane-api": 56.5,
+        "worker": 46.9,
+        "postgres": 7485.3,
+        "nats": 278.2,
+        "valkey": 6.3,
+        "dev-idp": 52.9,
+        "otel-collector": 37.3
+      },
+      "banco": {
+        "consultas_por_req": 3.069974342740995,
+        "tempo_banco_ms_por_req": 0.31372831538436,
+        "transacoes_por_req": 2.0306887474592648,
+        "acerto_cache": 1,
+        "blocos_lidos_disco": 0,
+        "wal_bytes_por_req": 228.9661457465596,
+        "wal_bytes_total": 6871503,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 10,
+        "linhas_lidas_por_req": 184.85821865316052,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 2,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 30001,
+            "total_ms": 4420.5,
+            "media_ms": 0.147,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 30001,
+            "total_ms": 2656,
+            "media_ms": 0.089,
+            "query": "UPDATE couriers.couriers SET full_name = $1, phone = $2, tax_id = $3, vehicle = $4, status = $5, reason = $6, online = $7, latitude = $8, lo"
+          },
+          {
+            "calls": 30001,
+            "total_ms": 1510.5,
+            "media_ms": 0.05,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 20,
+            "total_ms": 780.7,
+            "media_ms": 39.033,
+            "query": "SELECT t.source_id, t.rule_id, t.currency, COALESCE(sum(e.amount) FILTER (WHERE e.direction = 'debit'), 0)::bigint AS total, EXISTS (SELECT "
+          },
+          {
+            "calls": 31982,
+            "total_ms": 21.5,
+            "media_ms": 0.001,
+            "query": "commit"
+          },
+          {
+            "calls": 1972,
+            "total_ms": 20.7,
+            "media_ms": 0.011,
+            "query": "SELECT id, organization_id, store_id, source_type, source_id, kind, status, currency, expected_amount, actual_amount, detail, opened_at, las"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.265,
+        "cpu_pico_fracao": 0.29,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "entregador",
+      "taxa_alvo_iter_s": 2500,
+      "duracao_s": 20,
+      "rps": 2470,
+      "iteracoes": 49390,
+      "iteracoes_descartadas": 611,
+      "p50_ms": 160.3607905,
+      "p95_ms": 482.9563442999998,
+      "p99_ms": 653.8144915400001,
+      "p95_pior_endpoint_ms": 482.9812272999998,
+      "erro": 0,
+      "bytes_recebidos_por_req": 116.17755060728744,
+      "bytes_enviados_por_req": 1094.872024291498,
+      "endpoints": {
+        "PUT /courier/location": {
+          "requisicoes": 49390,
+          "p50_ms": 160.423778,
+          "p95_ms": 482.9812272999998,
+          "p99_ms": 653.81661694,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0,
+        "transaction-api": 0.915,
+        "control-plane-api": 0,
+        "worker": 0.003,
+        "postgres": 0.82,
+        "nats": 0.029,
+        "valkey": 0.005,
+        "dev-idp": 0,
+        "otel-collector": 0.011
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0,
+        "transaction-api": 1.83,
+        "control-plane-api": 0.001,
+        "worker": 0.007,
+        "postgres": 1.639,
+        "nats": 0.058,
+        "valkey": 0.01,
+        "dev-idp": 0.001,
+        "otel-collector": 0.022
+      },
+      "memoria_max_mb": {
+        "commerce-api": 108.9,
+        "transaction-api": 230.9,
+        "control-plane-api": 56.5,
+        "worker": 46.6,
+        "postgres": 7268.3,
+        "nats": 278.5,
+        "valkey": 6.6,
+        "dev-idp": 52.9,
+        "otel-collector": 37.6
+      },
+      "banco": {
+        "consultas_por_req": 3.002064777327935,
+        "tempo_banco_ms_por_req": 0.872290610384615,
+        "transacoes_por_req": 2.0325101214574897,
+        "acerto_cache": 0.9955578283173383,
+        "blocos_lidos_disco": 3023,
+        "wal_bytes_por_req": 236.9605060728745,
+        "wal_bytes_total": 11705849,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 10,
+        "linhas_lidas_por_req": 6.451275303643724,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 2,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 49390,
+            "total_ms": 34555.5,
+            "media_ms": 0.7,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 49390,
+            "total_ms": 5799.2,
+            "media_ms": 0.117,
+            "query": "UPDATE couriers.couriers SET full_name = $1, phone = $2, tax_id = $3, vehicle = $4, status = $5, reason = $6, online = $7, latitude = $8, lo"
+          },
+          {
+            "calls": 49390,
+            "total_ms": 2728.1,
+            "media_ms": 0.055,
+            "query": "SELECT id, subject, full_name, phone, tax_id, vehicle, status, reason, online, latitude, longitude, last_seen_at, refusals, created_at, upda"
+          },
+          {
+            "calls": 49400,
+            "total_ms": 34.8,
+            "media_ms": 0.001,
+            "query": "commit"
+          },
+          {
+            "calls": 49400,
+            "total_ms": 31.6,
+            "media_ms": 0.001,
+            "query": "begin"
+          },
+          {
+            "calls": 1,
+            "total_ms": 26.5,
+            "media_ms": 26.521,
+            "query": "DELETE FROM platform.outbox WHERE published_at IS NOT NULL AND published_at < now() - make_interval(secs => $1)"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.44,
+        "cpu_pico_fracao": 0.549,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": false,
+      "motivos": [
+        "p95 483.0 ms > 300 ms",
+        "descartadas 611"
+      ]
+    }
+  ],
+  "medido_em": "2026-12-11T17:20:28.503Z"
+}

@@ -1,0 +1,612 @@
+{
+  "rotulo": "200",
+  "cenario": "vitrine",
+  "classe": "public-read",
+  "orcamento_p95_ms": 50,
+  "rps_max_no_orcamento": 449.9,
+  "quebra": "p95 58.5 ms > 50 ms",
+  "gerador_saturou_antes": false,
+  "memoria_ociosa_mb": {
+    "dev-idp": 50.9,
+    "commerce-api": 104.8,
+    "transaction-api": 104.8,
+    "worker": 48.9,
+    "valkey": 6.3,
+    "seaweedfs": 89.4,
+    "control-plane-api": 57.1,
+    "otel-collector": 28.4,
+    "postgres": 8080.8,
+    "nats": 192.4,
+    "mailpit": 23.1
+  },
+  "conexoes_ociosas": {
+    "transaction-api": 10,
+    "worker": 10,
+    "commerce-api": 10,
+    "control-plane-api": 3,
+    "local": 1
+  },
+  "sut_cpus": "0-5",
+  "k6_cpus": "6,7",
+  "degraus": [
+    {
+      "cenario": "vitrine",
+      "taxa_alvo_iter_s": 50,
+      "duracao_s": 20,
+      "rps": 112.3,
+      "iteracoes": 1000,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 1.104094,
+      "p95_ms": 5.57181575,
+      "p99_ms": 8.091645400000013,
+      "p95_pior_endpoint_ms": 6.522904199999999,
+      "erro": 0,
+      "bytes_recebidos_por_req": 10170.284505788068,
+      "bytes_enviados_por_req": 140.84505788067676,
+      "endpoints": {
+        "GET /storefronts/{id}/categories": {
+          "requisicoes": 1000,
+          "p50_ms": 0.7943905,
+          "p95_ms": 1.0809736499999998,
+          "p99_ms": 2.5076451399999993,
+          "erro": 0
+        },
+        "GET /storefronts": {
+          "requisicoes": 246,
+          "p50_ms": 1.0211495,
+          "p95_ms": 1.3376272500000002,
+          "p99_ms": 2.2884511500000015,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products": {
+          "requisicoes": 1000,
+          "p50_ms": 4.5599245,
+          "p95_ms": 6.522904199999999,
+          "p99_ms": 9.182855059999998,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 1.949,
+        "transaction-api": 0.01,
+        "control-plane-api": 0.001,
+        "worker": 0.051,
+        "postgres": 2.143,
+        "nats": 0.502,
+        "valkey": 0.096,
+        "dev-idp": 0,
+        "otel-collector": 0.021
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.197,
+        "transaction-api": 0.001,
+        "control-plane-api": 0,
+        "worker": 0.005,
+        "postgres": 0.217,
+        "nats": 0.051,
+        "valkey": 0.01,
+        "dev-idp": 0,
+        "otel-collector": 0.002
+      },
+      "memoria_max_mb": {
+        "commerce-api": 114.1,
+        "transaction-api": 104.8,
+        "control-plane-api": 57.3,
+        "worker": 49.1,
+        "postgres": 8081.5,
+        "nats": 241,
+        "valkey": 6.6,
+        "dev-idp": 50.9,
+        "otel-collector": 32.2
+      },
+      "banco": {
+        "consultas_por_req": 6.113089937666963,
+        "tempo_banco_ms_por_req": 0.4563519421193232,
+        "transacoes_por_req": 6.191451469278718,
+        "acerto_cache": 0.9870931037662567,
+        "blocos_lidos_disco": 8258,
+        "wal_bytes_por_req": 224.5654496883348,
+        "wal_bytes_total": 504374,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 163,
+        "linhas_lidas_por_req": 194.94612644701692,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 10,
+          "commerce-api": 10,
+          "control-plane-api": 3,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 1000,
+            "total_ms": 391,
+            "media_ms": 0.391,
+            "query": "SELECT e.variant_id, e.price_amount, l.id AS price_list_id, l.version AS price_list_version, l.priority FROM pricing.price_entries e JOIN pr"
+          },
+          {
+            "calls": 1000,
+            "total_ms": 224,
+            "media_ms": 0.224,
+            "query": "SELECT p.variant_id, p.warehouse_id, w.priority, (p.on_hand - p.reserved)::bigint AS available FROM inventory.stock_positions p JOIN invento"
+          },
+          {
+            "calls": 1000,
+            "total_ms": 106.5,
+            "media_ms": 0.107,
+            "query": "SELECT id, product_id, store_id, sku, title, created_at FROM catalog.variants WHERE store_id = $1 AND product_id = ANY($2::uuid[]) ORDER BY "
+          },
+          {
+            "calls": 1000,
+            "total_ms": 66.4,
+            "media_ms": 0.066,
+            "query": "SELECT id, store_id, organization_id, title, description, status, published_at, created_at, updated_at, version, brand FROM catalog.products"
+          },
+          {
+            "calls": 1000,
+            "total_ms": 45.6,
+            "media_ms": 0.046,
+            "query": "SELECT product_id, category_id FROM catalog.product_categories WHERE store_id = $1 AND product_id = ANY($2::uuid[]) ORDER BY product_id, cat"
+          },
+          {
+            "calls": 2000,
+            "total_ms": 37.3,
+            "media_ms": 0.019,
+            "query": "SELECT organization_id, cell_id FROM stores.stores WHERE id = $1"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.023,
+        "cpu_pico_fracao": 0.026,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "vitrine",
+      "taxa_alvo_iter_s": 100,
+      "duracao_s": 20,
+      "rps": 223.3,
+      "iteracoes": 2001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 1.181393,
+      "p95_ms": 5.824801399999998,
+      "p99_ms": 9.143664120000008,
+      "p95_pior_endpoint_ms": 7.112698,
+      "erro": 0,
+      "bytes_recebidos_por_req": 10155.395343631073,
+      "bytes_enviados_por_req": 141.07588985896575,
+      "endpoints": {
+        "GET /storefronts": {
+          "requisicoes": 465,
+          "p50_ms": 0.896286,
+          "p95_ms": 1.489439599999999,
+          "p99_ms": 2.518208680000001,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/categories": {
+          "requisicoes": 2001,
+          "p50_ms": 0.765994,
+          "p95_ms": 1.330842,
+          "p99_ms": 3.033964,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products": {
+          "requisicoes": 2001,
+          "p50_ms": 4.415891,
+          "p95_ms": 7.112698,
+          "p99_ms": 10.792162,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 1.875,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.024,
+        "postgres": 1.664,
+        "nats": 0.239,
+        "valkey": 0.039,
+        "dev-idp": 0,
+        "otel-collector": 0.014
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.382,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.005,
+        "postgres": 0.339,
+        "nats": 0.049,
+        "valkey": 0.008,
+        "dev-idp": 0,
+        "otel-collector": 0.003
+      },
+      "memoria_max_mb": {
+        "commerce-api": 115.8,
+        "transaction-api": 104.8,
+        "control-plane-api": 57.4,
+        "worker": 49.3,
+        "postgres": 7870.3,
+        "nats": 253.8,
+        "valkey": 6.3,
+        "dev-idp": 50.9,
+        "otel-collector": 35
+      },
+      "banco": {
+        "consultas_por_req": 6.034475039176181,
+        "tempo_banco_ms_por_req": 0.4533632874412355,
+        "transacoes_por_req": 5.84710096261473,
+        "acerto_cache": 0.9949489923071039,
+        "blocos_lidos_disco": 6141,
+        "wal_bytes_por_req": 432.97380792478174,
+        "wal_bytes_total": 1934094,
+        "crescimento_banco_bytes": 8192,
+        "linhas_inseridas": 11,
+        "linhas_lidas_por_req": 169.36624132527425,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 10,
+          "commerce-api": 10,
+          "control-plane-api": 3,
+          "local": 2
+        },
+        "top_consultas": [
+          {
+            "calls": 2001,
+            "total_ms": 792.4,
+            "media_ms": 0.396,
+            "query": "SELECT e.variant_id, e.price_amount, l.id AS price_list_id, l.version AS price_list_version, l.priority FROM pricing.price_entries e JOIN pr"
+          },
+          {
+            "calls": 2001,
+            "total_ms": 456.2,
+            "media_ms": 0.228,
+            "query": "SELECT p.variant_id, p.warehouse_id, w.priority, (p.on_hand - p.reserved)::bigint AS available FROM inventory.stock_positions p JOIN invento"
+          },
+          {
+            "calls": 2001,
+            "total_ms": 193.8,
+            "media_ms": 0.097,
+            "query": "SELECT id, product_id, store_id, sku, title, created_at FROM catalog.variants WHERE store_id = $1 AND product_id = ANY($2::uuid[]) ORDER BY "
+          },
+          {
+            "calls": 2001,
+            "total_ms": 131.4,
+            "media_ms": 0.066,
+            "query": "SELECT id, store_id, organization_id, title, description, status, published_at, created_at, updated_at, version, brand FROM catalog.products"
+          },
+          {
+            "calls": 2001,
+            "total_ms": 91.3,
+            "media_ms": 0.046,
+            "query": "SELECT product_id, category_id FROM catalog.product_categories WHERE store_id = $1 AND product_id = ANY($2::uuid[]) ORDER BY product_id, cat"
+          },
+          {
+            "calls": 4002,
+            "total_ms": 67.1,
+            "media_ms": 0.017,
+            "query": "SELECT organization_id, cell_id FROM stores.stores WHERE id = $1"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.043,
+        "cpu_pico_fracao": 0.05,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "vitrine",
+      "taxa_alvo_iter_s": 200,
+      "duracao_s": 20,
+      "rps": 449.9,
+      "iteracoes": 4001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 1.2404549999999999,
+      "p95_ms": 6.0333090999999985,
+      "p99_ms": 9.231228580000003,
+      "p95_pior_endpoint_ms": 7.574188,
+      "erro": 0,
+      "bytes_recebidos_por_req": 10153.709713269616,
+      "bytes_enviados_por_req": 140.7956212491665,
+      "endpoints": {
+        "GET /storefronts": {
+          "requisicoes": 996,
+          "p50_ms": 0.888981,
+          "p95_ms": 1.78703275,
+          "p99_ms": 3.976038049999998,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/categories": {
+          "requisicoes": 4001,
+          "p50_ms": 0.863249,
+          "p95_ms": 1.39171,
+          "p99_ms": 3.662862,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/products": {
+          "requisicoes": 4001,
+          "p50_ms": 4.412866,
+          "p95_ms": 7.574188,
+          "p99_ms": 10.472887,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 1.821,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.014,
+        "postgres": 1.369,
+        "nats": 0.14,
+        "valkey": 0.025,
+        "dev-idp": 0,
+        "otel-collector": 0.011
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.743,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.006,
+        "postgres": 0.558,
+        "nats": 0.057,
+        "valkey": 0.01,
+        "dev-idp": 0,
+        "otel-collector": 0.004
+      },
+      "memoria_max_mb": {
+        "commerce-api": 115,
+        "transaction-api": 104.8,
+        "control-plane-api": 57.4,
+        "worker": 49.6,
+        "postgres": 7869.3,
+        "nats": 259.9,
+        "valkey": 6.6,
+        "dev-idp": 50.9,
+        "otel-collector": 36
+      },
+      "banco": {
+        "consultas_por_req": 5.942987330517893,
+        "tempo_banco_ms_por_req": 0.4454110686819289,
+        "transacoes_por_req": 5.744054234274283,
+        "acerto_cache": 0.9999869862835429,
+        "blocos_lidos_disco": 31,
+        "wal_bytes_por_req": 0.01644809957768393,
+        "wal_bytes_total": 148,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 165.87441653700822,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 10,
+          "commerce-api": 10,
+          "control-plane-api": 3,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 4001,
+            "total_ms": 1561.8,
+            "media_ms": 0.39,
+            "query": "SELECT e.variant_id, e.price_amount, l.id AS price_list_id, l.version AS price_list_version, l.priority FROM pricing.price_entries e JOIN pr"
+          },
+          {
+            "calls": 4001,
+            "total_ms": 898,
+            "media_ms": 0.224,
+            "query": "SELECT p.variant_id, p.warehouse_id, w.priority, (p.on_hand - p.reserved)::bigint AS available FROM inventory.stock_positions p JOIN invento"
+          },
+          {
+            "calls": 4001,
+            "total_ms": 391.5,
+            "media_ms": 0.098,
+            "query": "SELECT id, product_id, store_id, sku, title, created_at FROM catalog.variants WHERE store_id = $1 AND product_id = ANY($2::uuid[]) ORDER BY "
+          },
+          {
+            "calls": 4001,
+            "total_ms": 269.4,
+            "media_ms": 0.067,
+            "query": "SELECT id, store_id, organization_id, title, description, status, published_at, created_at, updated_at, version, brand FROM catalog.products"
+          },
+          {
+            "calls": 4001,
+            "total_ms": 180.3,
+            "media_ms": 0.045,
+            "query": "SELECT product_id, category_id FROM catalog.product_categories WHERE store_id = $1 AND product_id = ANY($2::uuid[]) ORDER BY product_id, cat"
+          },
+          {
+            "calls": 8002,
+            "total_ms": 127.6,
+            "media_ms": 0.016,
+            "query": "SELECT organization_id, cell_id FROM stores.stores WHERE id = $1"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.073,
+        "cpu_pico_fracao": 0.086,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "vitrine",
+      "taxa_alvo_iter_s": 400,
+      "duracao_s": 20,
+      "rps": 899.5,
+      "iteracoes": 8001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 4.555847,
+      "p95_ms": 28.044106199999938,
+      "p99_ms": 98.93185631999961,
+      "p95_pior_endpoint_ms": 58.473711,
+      "erro": 0,
+      "bytes_recebidos_por_req": 10193.511090110624,
+      "bytes_enviados_por_req": 140.80560342431485,
+      "endpoints": {
+        "GET /storefronts/{id}/products": {
+          "requisicoes": 8001,
+          "p50_ms": 6.310139,
+          "p95_ms": 58.473711,
+          "p99_ms": 123.74237,
+          "erro": 0
+        },
+        "GET /storefronts/{id}/categories": {
+          "requisicoes": 8001,
+          "p50_ms": 1.187894,
+          "p95_ms": 16.504512,
+          "p99_ms": 37.409699,
+          "erro": 0
+        },
+        "GET /storefronts": {
+          "requisicoes": 1987,
+          "p50_ms": 1.275275,
+          "p95_ms": 8.130835699999995,
+          "p99_ms": 18.253406259999807,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 1.995,
+        "transaction-api": 0,
+        "control-plane-api": 0.002,
+        "worker": 0.007,
+        "postgres": 1.487,
+        "nats": 0.066,
+        "valkey": 0.012,
+        "dev-idp": 0,
+        "otel-collector": 0.012
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 1.663,
+        "transaction-api": 0,
+        "control-plane-api": 0.001,
+        "worker": 0.006,
+        "postgres": 1.24,
+        "nats": 0.055,
+        "valkey": 0.01,
+        "dev-idp": 0,
+        "otel-collector": 0.01
+      },
+      "memoria_max_mb": {
+        "commerce-api": 124.9,
+        "transaction-api": 104.8,
+        "control-plane-api": 57.5,
+        "worker": 49.1,
+        "postgres": 7868.8,
+        "nats": 260.3,
+        "valkey": 6.3,
+        "dev-idp": 50.9,
+        "otel-collector": 36
+      },
+      "banco": {
+        "consultas_por_req": 5.9228973261437545,
+        "tempo_banco_ms_por_req": 0.6173505688476291,
+        "transacoes_por_req": 5.940408027127689,
+        "acerto_cache": 0.9988411149736146,
+        "blocos_lidos_disco": 5766,
+        "wal_bytes_por_req": 0,
+        "wal_bytes_total": 0,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 175.2394796820279,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 10,
+          "commerce-api": 10,
+          "control-plane-api": 3,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 8001,
+            "total_ms": 4416.7,
+            "media_ms": 0.552,
+            "query": "SELECT e.variant_id, e.price_amount, l.id AS price_list_id, l.version AS price_list_version, l.priority FROM pricing.price_entries e JOIN pr"
+          },
+          {
+            "calls": 8001,
+            "total_ms": 2571.8,
+            "media_ms": 0.321,
+            "query": "SELECT p.variant_id, p.warehouse_id, w.priority, (p.on_hand - p.reserved)::bigint AS available FROM inventory.stock_positions p JOIN invento"
+          },
+          {
+            "calls": 8001,
+            "total_ms": 1059,
+            "media_ms": 0.132,
+            "query": "SELECT id, product_id, store_id, sku, title, created_at FROM catalog.variants WHERE store_id = $1 AND product_id = ANY($2::uuid[]) ORDER BY "
+          },
+          {
+            "calls": 8001,
+            "total_ms": 720.3,
+            "media_ms": 0.09,
+            "query": "SELECT id, store_id, organization_id, title, description, status, published_at, created_at, updated_at, version, brand FROM catalog.products"
+          },
+          {
+            "calls": 8001,
+            "total_ms": 481.4,
+            "media_ms": 0.06,
+            "query": "SELECT product_id, category_id FROM catalog.product_categories WHERE store_id = $1 AND product_id = ANY($2::uuid[]) ORDER BY product_id, cat"
+          },
+          {
+            "calls": 8001,
+            "total_ms": 323.7,
+            "media_ms": 0.04,
+            "query": "SELECT product_id, media_id, store_id, position, alt, created_at FROM catalog.product_images WHERE store_id = $1 AND product_id = ANY($2::uu"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.16,
+        "cpu_pico_fracao": 0.188,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": false,
+      "motivos": [
+        "p95 58.5 ms > 50 ms"
+      ]
+    }
+  ],
+  "medido_em": "2026-12-11T17:06:24.176Z"
+}

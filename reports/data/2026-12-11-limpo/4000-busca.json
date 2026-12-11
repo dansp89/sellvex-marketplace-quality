@@ -1,0 +1,947 @@
+{
+  "rotulo": "4000",
+  "cenario": "busca",
+  "classe": "public-read",
+  "orcamento_p95_ms": 50,
+  "rps_max_no_orcamento": 200,
+  "quebra": "p95 819.6 ms > 50 ms; descartadas 1789",
+  "gerador_saturou_antes": false,
+  "memoria_ociosa_mb": {
+    "dev-idp": 20.2,
+    "commerce-api": 108.9,
+    "transaction-api": 229,
+    "worker": 46.7,
+    "valkey": 6.3,
+    "seaweedfs": 89.9,
+    "control-plane-api": 60.3,
+    "otel-collector": 35.3,
+    "postgres": 7606,
+    "nats": 278.2,
+    "mailpit": 23.2
+  },
+  "conexoes_ociosas": {
+    "transaction-api": 10,
+    "worker": 3,
+    "commerce-api": 10,
+    "control-plane-api": 4,
+    "local": 1
+  },
+  "sut_cpus": "0-5",
+  "k6_cpus": "6,7",
+  "degraus": [
+    {
+      "cenario": "busca",
+      "taxa_alvo_iter_s": 5,
+      "duracao_s": 20,
+      "rps": 5,
+      "iteracoes": 101,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 14.549377,
+      "p95_ms": 44.520608,
+      "p99_ms": 77.733201,
+      "p95_pior_endpoint_ms": 44.520608,
+      "erro": 0,
+      "bytes_recebidos_por_req": 3193.1881188118814,
+      "bytes_enviados_por_req": 120.33663366336634,
+      "endpoints": {
+        "GET /marketplace/search": {
+          "requisicoes": 101,
+          "p50_ms": 14.549377,
+          "p95_ms": 44.520608,
+          "p99_ms": 77.733201,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 1.284,
+        "transaction-api": 0.023,
+        "control-plane-api": 0.023,
+        "worker": 2.394,
+        "postgres": 39.539,
+        "nats": 12.233,
+        "valkey": 1.751,
+        "dev-idp": 0.001,
+        "otel-collector": 0.356
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.006,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.011,
+        "postgres": 0.183,
+        "nats": 0.056,
+        "valkey": 0.008,
+        "dev-idp": 0,
+        "otel-collector": 0.002
+      },
+      "memoria_max_mb": {
+        "commerce-api": 120.2,
+        "transaction-api": 108.5,
+        "control-plane-api": 57.7,
+        "worker": 47.2,
+        "postgres": 7373,
+        "nats": 278.5,
+        "valkey": 6.6,
+        "dev-idp": 20.3,
+        "otel-collector": 37.4
+      },
+      "banco": {
+        "consultas_por_req": 2.0594059405940595,
+        "tempo_banco_ms_por_req": 13.22651357425743,
+        "transacoes_por_req": 75.39603960396039,
+        "acerto_cache": 0.9621719139668852,
+        "blocos_lidos_disco": 16397,
+        "wal_bytes_por_req": 1.2277227722772277,
+        "wal_bytes_total": 124,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 5926.980198019802,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 4,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 101,
+            "total_ms": 1322.3,
+            "media_ms": 13.092,
+            "query": "WITH candidates AS MATERIALIZED ( SELECT l.store_id, l.product_id, l.title, l.listed_at, l.search_vector FROM listings.listings l WHERE l.li"
+          },
+          {
+            "calls": 1,
+            "total_ms": 22.9,
+            "media_ms": 22.878,
+            "query": "DELETE FROM platform.outbox WHERE published_at IS NOT NULL AND published_at < now() - make_interval(secs => $1)"
+          },
+          {
+            "calls": 1,
+            "total_ms": 4.1,
+            "media_ms": 4.05,
+            "query": "SELECT s.id, s.organization_id, s.account_id, s.country, s.home_region FROM stores.stores s WHERE NOT EXISTS (SELECT $2 FROM controlplane.pl"
+          },
+          {
+            "calls": 45,
+            "total_ms": 3,
+            "media_ms": 0.068,
+            "query": "UPDATE platform.outbox SET claimed_until = now() + make_interval(secs => $2), attempts = attempts + 1 WHERE id IN ( SELECT id FROM platform."
+          },
+          {
+            "calls": 23,
+            "total_ms": 2,
+            "media_ms": 0.089,
+            "query": "UPDATE webhooks.deliveries SET status = 'delivering', lease_until = $1, attempts = attempts + 1, updated_at = $2, version = version + 1 WHER"
+          },
+          {
+            "calls": 2,
+            "total_ms": 1.5,
+            "media_ms": 0.743,
+            "query": "SELECT p.id FROM payments.payments p WHERE ((p.status IN ('pending', 'unknown') AND p.updated_at <= $1::timestamptz) OR EXISTS (SELECT 1 FRO"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.005,
+        "cpu_pico_fracao": 0.008,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "busca",
+      "taxa_alvo_iter_s": 10,
+      "duracao_s": 20,
+      "rps": 10.1,
+      "iteracoes": 201,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 14.63195,
+      "p95_ms": 38.949407,
+      "p99_ms": 49.56797,
+      "p95_pior_endpoint_ms": 38.949407,
+      "erro": 0,
+      "bytes_recebidos_por_req": 3752.547263681592,
+      "bytes_enviados_por_req": 120.67661691542288,
+      "endpoints": {
+        "GET /marketplace/search": {
+          "requisicoes": 201,
+          "p50_ms": 14.63195,
+          "p95_ms": 38.949407,
+          "p99_ms": 49.56797,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 1.35,
+        "transaction-api": 0.014,
+        "control-plane-api": 0.017,
+        "worker": 0.924,
+        "postgres": 28.021,
+        "nats": 5.666,
+        "valkey": 1.128,
+        "dev-idp": 0,
+        "otel-collector": 0.268
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.012,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.008,
+        "postgres": 0.257,
+        "nats": 0.052,
+        "valkey": 0.01,
+        "dev-idp": 0,
+        "otel-collector": 0.002
+      },
+      "memoria_max_mb": {
+        "commerce-api": 120.2,
+        "transaction-api": 108.5,
+        "control-plane-api": 57.7,
+        "worker": 47.3,
+        "postgres": 7372.8,
+        "nats": 278,
+        "valkey": 6.6,
+        "dev-idp": 20.3,
+        "otel-collector": 37.4
+      },
+      "banco": {
+        "consultas_por_req": 1.5174129353233832,
+        "tempo_banco_ms_por_req": 13.783257487562192,
+        "transacoes_por_req": 1.9601990049751243,
+        "acerto_cache": 0.9999485229518998,
+        "blocos_lidos_disco": 15,
+        "wal_bytes_por_req": 0.9651741293532339,
+        "wal_bytes_total": 194,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 4636.388059701492,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 4,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 201,
+            "total_ms": 2763,
+            "media_ms": 13.746,
+            "query": "WITH candidates AS MATERIALIZED ( SELECT l.store_id, l.product_id, l.title, l.listed_at, l.search_vector FROM listings.listings l WHERE l.li"
+          },
+          {
+            "calls": 44,
+            "total_ms": 2.3,
+            "media_ms": 0.052,
+            "query": "UPDATE platform.outbox SET claimed_until = now() + make_interval(secs => $2), attempts = attempts + 1 WHERE id IN ( SELECT id FROM platform."
+          },
+          {
+            "calls": 22,
+            "total_ms": 1.5,
+            "media_ms": 0.068,
+            "query": "UPDATE webhooks.deliveries SET status = 'delivering', lease_until = $1, attempts = attempts + 1, updated_at = $2, version = version + 1 WHER"
+          },
+          {
+            "calls": 1,
+            "total_ms": 1,
+            "media_ms": 0.971,
+            "query": "SELECT p.id FROM payments.payments p WHERE ((p.status IN ('pending', 'unknown') AND p.updated_at <= $1::timestamptz) OR EXISTS (SELECT 1 FRO"
+          },
+          {
+            "calls": 12,
+            "total_ms": 0.7,
+            "media_ms": 0.057,
+            "query": "UPDATE jobs.jobs SET status = 'running', lease_until = $1, attempts = attempts + 1, updated_at = $2, version = version + 1 WHERE id = ( SELE"
+          },
+          {
+            "calls": 6,
+            "total_ms": 0.6,
+            "media_ms": 0.095,
+            "query": "SELECT token_id, subject, organization_id, reason, revoked_by, revoked_at, expires_at FROM identity.revoked_credentials WHERE expires_at > $"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.006,
+        "cpu_pico_fracao": 0.008,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "busca",
+      "taxa_alvo_iter_s": 25,
+      "duracao_s": 20,
+      "rps": 25.1,
+      "iteracoes": 501,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 14.289582,
+      "p95_ms": 41.424383,
+      "p99_ms": 56.643669,
+      "p95_pior_endpoint_ms": 41.424383,
+      "erro": 0,
+      "bytes_recebidos_por_req": 3460.4510978043913,
+      "bytes_enviados_por_req": 120.50898203592814,
+      "endpoints": {
+        "GET /marketplace/search": {
+          "requisicoes": 501,
+          "p50_ms": 14.289582,
+          "p95_ms": 41.424383,
+          "p99_ms": 56.643669,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.871,
+        "transaction-api": 0.007,
+        "control-plane-api": 0.008,
+        "worker": 0.961,
+        "postgres": 20.504,
+        "nats": 2.383,
+        "valkey": 0.344,
+        "dev-idp": 0.022,
+        "otel-collector": 0.062
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.021,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.023,
+        "postgres": 0.487,
+        "nats": 0.057,
+        "valkey": 0.008,
+        "dev-idp": 0.001,
+        "otel-collector": 0.001
+      },
+      "memoria_max_mb": {
+        "commerce-api": 113.1,
+        "transaction-api": 108.5,
+        "control-plane-api": 57.7,
+        "worker": 47,
+        "postgres": 7374.9,
+        "nats": 279.5,
+        "valkey": 6.6,
+        "dev-idp": 20.3,
+        "otel-collector": 35.3
+      },
+      "banco": {
+        "consultas_por_req": 5.2235528942115765,
+        "tempo_banco_ms_por_req": 12.987038520958082,
+        "transacoes_por_req": 5.363273453093813,
+        "acerto_cache": 0.999995394957248,
+        "blocos_lidos_disco": 4,
+        "wal_bytes_por_req": 0.0998003992015968,
+        "wal_bytes_total": 50,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 15378.049900199601,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 4,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 501,
+            "total_ms": 5772.7,
+            "media_ms": 11.522,
+            "query": "WITH candidates AS MATERIALIZED ( SELECT l.store_id, l.product_id, l.title, l.listed_at, l.search_vector FROM listings.listings l WHERE l.li"
+          },
+          {
+            "calls": 20,
+            "total_ms": 693.3,
+            "media_ms": 34.666,
+            "query": "SELECT t.source_id, t.rule_id, t.currency, COALESCE(sum(e.amount) FILTER (WHERE e.direction = 'debit'), 0)::bigint AS total, EXISTS (SELECT "
+          },
+          {
+            "calls": 1,
+            "total_ms": 50.3,
+            "media_ms": 50.298,
+            "query": "DELETE FROM platform.outbox WHERE published_at IS NOT NULL AND published_at < now() - make_interval(secs => $1)"
+          },
+          {
+            "calls": 1972,
+            "total_ms": 16.7,
+            "media_ms": 0.008,
+            "query": "SELECT id, organization_id, store_id, source_type, source_id, kind, status, currency, expected_amount, actual_amount, detail, opened_at, las"
+          },
+          {
+            "calls": 21,
+            "total_ms": 16,
+            "media_ms": 0.761,
+            "query": "SELECT p.id, p.organization_id, p.store_id, p.currency, p.status, p.captured_amount, p.refunded_amount, p.updated_at, EXISTS (SELECT 1 FROM "
+          },
+          {
+            "calls": 2,
+            "total_ms": 2.2,
+            "media_ms": 1.079,
+            "query": "SELECT p.id FROM payments.payments p WHERE ((p.status IN ('pending', 'unknown') AND p.updated_at <= $1::timestamptz) OR EXISTS (SELECT 1 FRO"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.009,
+        "cpu_pico_fracao": 0.012,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "busca",
+      "taxa_alvo_iter_s": 50,
+      "duracao_s": 20,
+      "rps": 50,
+      "iteracoes": 1000,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 13.525372,
+      "p95_ms": 39.067497849999995,
+      "p99_ms": 49.018574019999996,
+      "p95_pior_endpoint_ms": 39.067497849999995,
+      "erro": 0,
+      "bytes_recebidos_por_req": 3408.102,
+      "bytes_enviados_por_req": 120.681,
+      "endpoints": {
+        "GET /marketplace/search": {
+          "requisicoes": 1000,
+          "p50_ms": 13.525372,
+          "p95_ms": 39.067497849999995,
+          "p99_ms": 49.018574019999996,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.847,
+        "transaction-api": 0.019,
+        "control-plane-api": 0.016,
+        "worker": 0.13,
+        "postgres": 14.683,
+        "nats": 1.062,
+        "valkey": 0.201,
+        "dev-idp": 0,
+        "otel-collector": 0.02
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.039,
+        "transaction-api": 0.001,
+        "control-plane-api": 0.001,
+        "worker": 0.006,
+        "postgres": 0.672,
+        "nats": 0.049,
+        "valkey": 0.009,
+        "dev-idp": 0,
+        "otel-collector": 0.001
+      },
+      "memoria_max_mb": {
+        "commerce-api": 111.8,
+        "transaction-api": 108.5,
+        "control-plane-api": 57.7,
+        "worker": 47.2,
+        "postgres": 7380.4,
+        "nats": 275,
+        "valkey": 8.1,
+        "dev-idp": 20.3,
+        "otel-collector": 35.3
+      },
+      "banco": {
+        "consultas_por_req": 1.107,
+        "tempo_banco_ms_por_req": 10.141510852999993,
+        "transacoes_por_req": 1.2,
+        "acerto_cache": 1,
+        "blocos_lidos_disco": 0,
+        "wal_bytes_por_req": 0,
+        "wal_bytes_total": 0,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 4525.442,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 4,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 1000,
+            "total_ms": 10134.1,
+            "media_ms": 10.134,
+            "query": "WITH candidates AS MATERIALIZED ( SELECT l.store_id, l.product_id, l.title, l.listed_at, l.search_vector FROM listings.listings l WHERE l.li"
+          },
+          {
+            "calls": 1,
+            "total_ms": 2.7,
+            "media_ms": 2.698,
+            "query": "SELECT s.id, s.organization_id, s.account_id, s.country, s.home_region FROM stores.stores s WHERE NOT EXISTS (SELECT 1 FROM controlplane.pla"
+          },
+          {
+            "calls": 45,
+            "total_ms": 1.4,
+            "media_ms": 0.032,
+            "query": "UPDATE platform.outbox SET claimed_until = now() + make_interval(secs => $2), attempts = attempts + 1 WHERE id IN ( SELECT id FROM platform."
+          },
+          {
+            "calls": 23,
+            "total_ms": 1,
+            "media_ms": 0.043,
+            "query": "UPDATE webhooks.deliveries SET status = 'delivering', lease_until = $1, attempts = attempts + 1, updated_at = $2, version = version + 1 WHER"
+          },
+          {
+            "calls": 1,
+            "total_ms": 0.7,
+            "media_ms": 0.657,
+            "query": "SELECT p.id FROM payments.payments p WHERE ((p.status IN ('pending', 'unknown') AND p.updated_at <= $1::timestamptz) OR EXISTS (SELECT 1 FRO"
+          },
+          {
+            "calls": 19,
+            "total_ms": 0.6,
+            "media_ms": 0.03,
+            "query": "select count(*) from platform.outbox where published_at is null"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.016,
+        "cpu_pico_fracao": 0.02,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "busca",
+      "taxa_alvo_iter_s": 100,
+      "duracao_s": 20,
+      "rps": 100,
+      "iteracoes": 2001,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 13.647335,
+      "p95_ms": 39.254132,
+      "p99_ms": 50.721688,
+      "p95_pior_endpoint_ms": 39.254132,
+      "erro": 0,
+      "bytes_recebidos_por_req": 3386.7796101949025,
+      "bytes_enviados_por_req": 120.59470264867566,
+      "endpoints": {
+        "GET /marketplace/search": {
+          "requisicoes": 2001,
+          "p50_ms": 13.647335,
+          "p95_ms": 39.254132,
+          "p99_ms": 50.721688,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.744,
+        "transaction-api": 0.001,
+        "control-plane-api": 0.001,
+        "worker": 0.059,
+        "postgres": 13.435,
+        "nats": 0.516,
+        "valkey": 0.09,
+        "dev-idp": 0,
+        "otel-collector": 0.017
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.068,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.005,
+        "postgres": 1.225,
+        "nats": 0.047,
+        "valkey": 0.008,
+        "dev-idp": 0,
+        "otel-collector": 0.002
+      },
+      "memoria_max_mb": {
+        "commerce-api": 116.9,
+        "transaction-api": 108.5,
+        "control-plane-api": 57.3,
+        "worker": 47.3,
+        "postgres": 7386.9,
+        "nats": 275,
+        "valkey": 6.3,
+        "dev-idp": 20.3,
+        "otel-collector": 35.3
+      },
+      "banco": {
+        "consultas_por_req": 1.0519740129935033,
+        "tempo_banco_ms_por_req": 9.991688429285364,
+        "transacoes_por_req": 1.079960019990005,
+        "acerto_cache": 1,
+        "blocos_lidos_disco": 0,
+        "wal_bytes_por_req": 0,
+        "wal_bytes_total": 0,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 4440.845577211394,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 4,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 2001,
+            "total_ms": 19987.6,
+            "media_ms": 9.989,
+            "query": "WITH candidates AS MATERIALIZED ( SELECT l.store_id, l.product_id, l.title, l.listed_at, l.search_vector FROM listings.listings l WHERE l.li"
+          },
+          {
+            "calls": 2,
+            "total_ms": 1.9,
+            "media_ms": 0.937,
+            "query": "SELECT p.id FROM payments.payments p WHERE ((p.status IN ('pending', 'unknown') AND p.updated_at <= $1::timestamptz) OR EXISTS (SELECT 1 FRO"
+          },
+          {
+            "calls": 45,
+            "total_ms": 1.3,
+            "media_ms": 0.029,
+            "query": "UPDATE platform.outbox SET claimed_until = now() + make_interval(secs => $2), attempts = attempts + 1 WHERE id IN ( SELECT id FROM platform."
+          },
+          {
+            "calls": 22,
+            "total_ms": 0.9,
+            "media_ms": 0.041,
+            "query": "UPDATE webhooks.deliveries SET status = 'delivering', lease_until = $1, attempts = attempts + 1, updated_at = $2, version = version + 1 WHER"
+          },
+          {
+            "calls": 19,
+            "total_ms": 0.5,
+            "media_ms": 0.028,
+            "query": "select count(*) from platform.outbox where published_at is null"
+          },
+          {
+            "calls": 11,
+            "total_ms": 0.5,
+            "media_ms": 0.046,
+            "query": "UPDATE jobs.jobs SET status = 'running', lease_until = $1, attempts = attempts + 1, updated_at = $2, version = version + 1 WHERE id = ( SELE"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.027,
+        "cpu_pico_fracao": 0.035,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "busca",
+      "taxa_alvo_iter_s": 200,
+      "duracao_s": 20,
+      "rps": 200,
+      "iteracoes": 4000,
+      "iteracoes_descartadas": 0,
+      "p50_ms": 14.475914,
+      "p95_ms": 42.63234764999996,
+      "p99_ms": 64.10381246999998,
+      "p95_pior_endpoint_ms": 42.63234764999996,
+      "erro": 0,
+      "bytes_recebidos_por_req": 3464.626,
+      "bytes_enviados_por_req": 120.55025,
+      "endpoints": {
+        "GET /marketplace/search": {
+          "requisicoes": 4000,
+          "p50_ms": 14.475914,
+          "p95_ms": 42.63234764999996,
+          "p99_ms": 64.10381246999998,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.721,
+        "transaction-api": 0.001,
+        "control-plane-api": 0,
+        "worker": 0.124,
+        "postgres": 14.286,
+        "nats": 0.296,
+        "valkey": 0.049,
+        "dev-idp": 0,
+        "otel-collector": 0.014
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.135,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.023,
+        "postgres": 2.671,
+        "nats": 0.055,
+        "valkey": 0.009,
+        "dev-idp": 0,
+        "otel-collector": 0.003
+      },
+      "memoria_max_mb": {
+        "commerce-api": 117.7,
+        "transaction-api": 108.2,
+        "control-plane-api": 57.3,
+        "worker": 47.1,
+        "postgres": 7396.8,
+        "nats": 274.8,
+        "valkey": 6.3,
+        "dev-idp": 20.3,
+        "otel-collector": 35.3
+      },
+      "banco": {
+        "consultas_por_req": 1.5295,
+        "tempo_banco_ms_por_req": 11.924898057499984,
+        "transacoes_por_req": 1.5505,
+        "acerto_cache": 0.9982621161834542,
+        "blocos_lidos_disco": 9407,
+        "wal_bytes_por_req": 0,
+        "wal_bytes_total": 0,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 5582.7245,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 4,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 4000,
+            "total_ms": 46834.2,
+            "media_ms": 11.709,
+            "query": "WITH candidates AS MATERIALIZED ( SELECT l.store_id, l.product_id, l.title, l.listed_at, l.search_vector FROM listings.listings l WHERE l.li"
+          },
+          {
+            "calls": 20,
+            "total_ms": 819.2,
+            "media_ms": 40.958,
+            "query": "SELECT t.source_id, t.rule_id, t.currency, COALESCE(sum(e.amount) FILTER (WHERE e.direction = 'debit'), 0)::bigint AS total, EXISTS (SELECT "
+          },
+          {
+            "calls": 1,
+            "total_ms": 47.4,
+            "media_ms": 47.356,
+            "query": "DELETE FROM platform.outbox WHERE published_at IS NOT NULL AND published_at < now() - make_interval(secs => $1)"
+          },
+          {
+            "calls": 21,
+            "total_ms": 17.7,
+            "media_ms": 0.843,
+            "query": "SELECT p.id, p.organization_id, p.store_id, p.currency, p.status, p.captured_amount, p.refunded_amount, p.updated_at, EXISTS (SELECT 1 FROM "
+          },
+          {
+            "calls": 1972,
+            "total_ms": 17.6,
+            "media_ms": 0.009,
+            "query": "SELECT id, organization_id, store_id, source_type, source_id, kind, status, currency, expected_amount, actual_amount, detail, opened_at, las"
+          },
+          {
+            "calls": 1,
+            "total_ms": 5.1,
+            "media_ms": 5.136,
+            "query": "SELECT s.id, s.organization_id, s.account_id, s.country, s.home_region FROM stores.stores s WHERE NOT EXISTS (SELECT 1 FROM controlplane.pla"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.05,
+        "cpu_pico_fracao": 0.061,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": true,
+      "motivos": []
+    },
+    {
+      "cenario": "busca",
+      "taxa_alvo_iter_s": 400,
+      "duracao_s": 20,
+      "rps": 310.6,
+      "iteracoes": 6211,
+      "iteracoes_descartadas": 1789,
+      "p50_ms": 628.048109,
+      "p95_ms": 819.562627,
+      "p99_ms": 880.3003576999996,
+      "p95_pior_endpoint_ms": 819.562627,
+      "erro": 0,
+      "bytes_recebidos_por_req": 3452.7712123651586,
+      "bytes_enviados_por_req": 120.54403477700853,
+      "endpoints": {
+        "GET /marketplace/search": {
+          "requisicoes": 6211,
+          "p50_ms": 628.048109,
+          "p95_ms": 819.562627,
+          "p99_ms": 880.3003576999996,
+          "erro": 0
+        }
+      },
+      "pedidos": 0,
+      "requisicoes_por_pedido": null,
+      "tempo_do_pedido_p95_ms": null,
+      "cpu_ms_por_req": {
+        "commerce-api": 0.798,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.023,
+        "postgres": 17.056,
+        "nats": 0.204,
+        "valkey": 0.04,
+        "dev-idp": 0,
+        "otel-collector": 0.016
+      },
+      "cpu_nucleos_medios": {
+        "commerce-api": 0.215,
+        "transaction-api": 0,
+        "control-plane-api": 0,
+        "worker": 0.006,
+        "postgres": 4.587,
+        "nats": 0.055,
+        "valkey": 0.011,
+        "dev-idp": 0,
+        "otel-collector": 0.004
+      },
+      "memoria_max_mb": {
+        "commerce-api": 128.6,
+        "transaction-api": 108.2,
+        "control-plane-api": 57.3,
+        "worker": 47,
+        "postgres": 7415.5,
+        "nats": 276.1,
+        "valkey": 6.3,
+        "dev-idp": 20.3,
+        "otel-collector": 37.6
+      },
+      "banco": {
+        "consultas_por_req": 1.0185155369505716,
+        "tempo_banco_ms_por_req": 23.969060988407698,
+        "transacoes_por_req": 1.040573176622122,
+        "acerto_cache": 1,
+        "blocos_lidos_disco": 0,
+        "wal_bytes_por_req": 0,
+        "wal_bytes_total": 0,
+        "crescimento_banco_bytes": 0,
+        "linhas_inseridas": 0,
+        "linhas_lidas_por_req": 4574.084527451296,
+        "conexoes_max": {
+          "transaction-api": 10,
+          "worker": 3,
+          "commerce-api": 10,
+          "control-plane-api": 4,
+          "local": 1
+        },
+        "top_consultas": [
+          {
+            "calls": 6211,
+            "total_ms": 148863.9,
+            "media_ms": 23.968,
+            "query": "WITH candidates AS MATERIALIZED ( SELECT l.store_id, l.product_id, l.title, l.listed_at, l.search_vector FROM listings.listings l WHERE l.li"
+          },
+          {
+            "calls": 2,
+            "total_ms": 2.5,
+            "media_ms": 1.225,
+            "query": "SELECT p.id FROM payments.payments p WHERE ((p.status IN ('pending', 'unknown') AND p.updated_at <= $1::timestamptz) OR EXISTS (SELECT 1 FRO"
+          },
+          {
+            "calls": 47,
+            "total_ms": 2,
+            "media_ms": 0.043,
+            "query": "UPDATE platform.outbox SET claimed_until = now() + make_interval(secs => $2), attempts = attempts + 1 WHERE id IN ( SELECT id FROM platform."
+          },
+          {
+            "calls": 24,
+            "total_ms": 1.4,
+            "media_ms": 0.059,
+            "query": "UPDATE webhooks.deliveries SET status = 'delivering', lease_until = $1, attempts = attempts + 1, updated_at = $2, version = version + 1 WHER"
+          },
+          {
+            "calls": 17,
+            "total_ms": 0.6,
+            "media_ms": 0.036,
+            "query": "select count(*) from platform.outbox where published_at is null"
+          },
+          {
+            "calls": 12,
+            "total_ms": 0.5,
+            "media_ms": 0.045,
+            "query": "UPDATE jobs.jobs SET status = 'running', lease_until = $1, attempts = attempts + 1, updated_at = $2, version = version + 1 WHERE id = ( SELE"
+          }
+        ]
+      },
+      "fila": {
+        "outbox_pendente_inicio": 0,
+        "outbox_pendente_max": 0,
+        "nats_pendente_max": 0
+      },
+      "k6": {
+        "cpu_media_fracao": 0.082,
+        "cpu_pico_fracao": 0.107,
+        "nucleos": "6,7",
+        "saida": 0
+      },
+      "dentro_do_orcamento": false,
+      "motivos": [
+        "p95 819.6 ms > 50 ms",
+        "descartadas 1789"
+      ]
+    }
+  ],
+  "medido_em": "2026-12-11T17:27:35.488Z"
+}
