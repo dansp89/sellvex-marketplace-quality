@@ -136,9 +136,17 @@ async function main() {
         where not exists (select 1 from identity.memberships where issuer='${ISSUER}' and subject='${OPERATOR.client}' and organization_id is null and deleted_at is null)`)
 
   step("CDL da organização")
+  /* Converge, não só salta: a CDL de teste (CNPJ único) fica presa à
+     organização de uma rodada anterior quando o prepare-stack troca de
+     loja; ela passa para a organização atual. Só a linha do próprio e2e
+     (nome e CNPJ dele) é movida. */
+  psql(`update cdl.cdls set organization_id='${orgId}', updated_at=now(), version=version+1
+        where tax_id='90381726000104' and name='CDL E2E Logística' and organization_id<>'${orgId}'
+          and not exists (select 1 from cdl.cdls where organization_id='${orgId}')`)
   psql(`insert into cdl.cdls (id, organization_id, name, tax_id, status, created_at, updated_at, version)
         select gen_random_uuid(), '${orgId}', 'CDL E2E Logística', '90381726000104', 'active', now(), now(), 1
-        where not exists (select 1 from cdl.cdls where organization_id='${orgId}')`)
+        where not exists (select 1 from cdl.cdls where organization_id='${orgId}')
+          and not exists (select 1 from cdl.cdls where tax_id='90381726000104')`)
 
   step("módulos shipping, couriers e dispatch")
   for (const m of ["shipping", "couriers", "dispatch"]) {
