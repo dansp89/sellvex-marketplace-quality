@@ -34,10 +34,15 @@ e as três apps servidas:
 | app-mobile | 5191 | `bun run build && bunx vite preview --port 5191` |
 | app-seller | 5301 | `bun run build && bunx vite preview --port 5301` |
 | app-mobile, sabor entregas | 5192 | `SELLVEX_APP_FLAVOUR=entregas bun run build && SELLVEX_APP_FLAVOUR=entregas bunx vite preview --port 5192` |
+| app-store de **uma loja** (comprador, newsletter) | 5193 | a mesma build da 5190: `PORT=5193 NUXT_PUBLIC_STORE_ID=<loja de .tmp/state.json> bun .output/server/index.mjs` |
 
 ```bash
 bun install
-bun run prepare-stack   # idempotente: comprador, lojista, filiação, módulo de pagamentos
+bun run prepare-stack      # idempotente: comprador, lojista, filiação, módulo de pagamentos
+bun run prepare-logistics  # operador e CDL de teste (e2e-operador, e2e-cdl), frota, regime
+bun run prepare-buyer      # retirada e transportadora da loja do comprador
+sh ../../sellvex-marketplace-core/deploy/compose/mailpit-connector.sh
+                           # e-mail pelo Mailpit; de novo sempre que o Mailpit for recriado
 bun run test            # loja-web, loja-celular e depois lojista
 bun run report          # relatório com as capturas de cada passo
 
@@ -124,3 +129,12 @@ selo «Modo de teste» e o «Simulado» no painel da CDL e recria o worker com
 bun run prepare-stack && bun run prepare-logistics && bun run prepare-entregas
 E2E_ADMIN_URL=http://localhost:5300 bunx playwright test --project=simulador
 ```
+
+## Ambiente (achados de 12/12/2026)
+
+- As APIs têm de estar no **compose**, não no kind dos testes de
+  resiliência (`bun chaos/sellvex/down.ts` devolve).
+- O Chrome headless sem GPU não tem WebGL: a configuração liga o
+  SwiftShader, senão nenhum mapa desenha.
+- Painéis em modo dev (5300/5301) ficam velhos quando o app-shared ganha
+  export novo: reinicie o `vite`.

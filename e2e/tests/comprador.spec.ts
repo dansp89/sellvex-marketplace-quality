@@ -76,7 +76,9 @@ test("cadastro → entrar → endereço → checkout reivindicado com frete → 
     await page.locator("main").getByLabel("Nome completo").fill(person.name)
     await page.locator("main").getByRole("textbox", { name: /^E-mail/ }).fill(person.email)
     await page.locator("main").getByRole("textbox", { name: /^Senha/ }).fill(person.password)
-    await page.getByTestId("sign-up-terms").click()
+    /* A caixa, não o rótulo: o meio do rótulo é o link "termos de uso",
+       e clicar ali abre os termos em vez de marcar. */
+    await page.getByRole("checkbox", { name: /Li e aceito os termos/ }).check()
     await expect(page.getByTestId("sign-up-marketing")).toBeVisible()
     await page.getByTestId("sign-up-marketing").click()
     await shot(page, "01-cadastro")
@@ -94,7 +96,9 @@ test("cadastro → entrar → endereço → checkout reivindicado com frete → 
     await page.locator("main").getByLabel("Nome completo").fill(person.name)
     await page.locator("main").getByRole("textbox", { name: /^E-mail/ }).fill(person.email)
     await page.locator("main").getByRole("textbox", { name: /^Senha/ }).fill(`outra-${person.password}`)
-    await page.getByTestId("sign-up-terms").click()
+    /* A caixa, não o rótulo: o meio do rótulo é o link "termos de uso",
+       e clicar ali abre os termos em vez de marcar. */
+    await page.getByRole("checkbox", { name: /Li e aceito os termos/ }).check()
     await page.getByRole("button", { name: "Criar conta" }).click()
     await expect(page.getByTestId("sign-up-error")).toContainText("Já existe uma conta")
   })

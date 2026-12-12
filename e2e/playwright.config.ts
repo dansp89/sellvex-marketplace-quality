@@ -40,7 +40,10 @@ export default defineConfig({
     { name: "logistica", testMatch: /logistica(-relatorios)?\.spec\.ts/, use: { viewport: { width: 1366, height: 900 } } },
     /* Comprador com conta: cadastro, endereços, carrinho reivindicado, frete,
        minhas compras com o código de entrega (vitrine web). */
-    { name: "comprador", testMatch: /(comprador|emails)\.spec\.ts/, use: { baseURL: store, viewport: { width: 1366, height: 900 } } },
+    /* A conta do comprador, a newsletter e o consentimento de ofertas são
+       por loja: só aparecem na vitrine servida com NUXT_PUBLIC_STORE_ID
+       (uma segunda instância da mesma build, README). */
+    { name: "comprador", testMatch: /(comprador|emails)\.spec\.ts/, use: { baseURL: process.env.E2E_BUYER_STORE_URL || "http://localhost:5193", viewport: { width: 1366, height: 900 } } },
     { name: "lojista", testMatch: /lojista\.spec\.ts/, dependencies: ["loja-web", "loja-celular"], use: { baseURL: seller, viewport: { width: 1366, height: 900 } } },
     /* O app do entregador (sabor entregas do app-mobile), em tela de celular. */
     /* Entregadores simulados (FR-COUR-005): recria o worker com o simulador
