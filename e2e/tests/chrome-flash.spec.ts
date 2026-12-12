@@ -71,7 +71,10 @@ async function seenIds(page: Page): Promise<string[]> {
 
 async function stubApi(page: Page) {
   await page.route(/\/(v1|api)\//, (route) => {
-    if (route.request().resourceType() === "document") return route.continue()
+    /* Só as chamadas de dados: com o painel em modo dev, o Vite serve o
+       código de @sellvex/api em /packages/api/..., e responder JSON a um
+       script deixava o app sem montar. */
+    if (!["fetch", "xhr"].includes(route.request().resourceType())) return route.continue()
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [], data: [] }) })
   })
 }
