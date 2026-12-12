@@ -192,7 +192,7 @@ async function scnHpa(ns: string, deploy: string, url: string): Promise<Outcome>
 export const options = { scenarios: { c: { executor: "ramping-arrival-rate", startRate: 1, timeUnit: "1s", preAllocatedVUs: 50, maxVUs: 400,
   stages: [{ target: ${rate}, duration: "${Math.round(duration / 3)}s" }, { target: ${rate}, duration: "${duration - Math.round(duration / 3)}s" }] } } };
 export default function () { http.get(__ENV.URL, { timeout: "5s" }); }`;
-  await $`kubectl -n ${PROBE_NS} delete job chaos-load cm/chaos-load --ignore-not-found`.quiet().nothrow();
+  await $`kubectl -n ${PROBE_NS} delete job/chaos-load configmap/chaos-load --ignore-not-found --wait`.quiet().nothrow();
   await $`kubectl -n ${PROBE_NS} create configmap chaos-load --from-literal=load.js=${script}`.quiet();
   const job = {
     apiVersion: "batch/v1", kind: "Job", metadata: { name: "chaos-load" },
@@ -224,7 +224,7 @@ export default function () { http.get(__ENV.URL, { timeout: "5s" }); }`;
     log("esperando o HPA devolver as réplicas (janela de estabilização: 5 min)");
     downS = await waitFor("volta ao mínimo", async () => (await hpaReplicas(ns, hpa)).current <= before.min, 900).catch(() => -1);
   }
-  await $`kubectl -n ${PROBE_NS} delete job chaos-load cm/chaos-load --ignore-not-found`.quiet().nothrow();
+  await $`kubectl -n ${PROBE_NS} delete job/chaos-load configmap/chaos-load --ignore-not-found --wait`.quiet().nothrow();
   if (peak <= before.current) throw new Error(`o HPA não criou réplicas: ficou em ${peak} (aumente --rate)`);
   return { recoveredS, notes: { from: before.current, peak, max: before.max, firstScaleUpS: firstUpS, backToMinS: downS } };
 }
