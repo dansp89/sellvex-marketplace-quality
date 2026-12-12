@@ -23,6 +23,10 @@ export default defineConfig({
   reporter: [["list"], ["html", { outputFolder: ".tmp/report", open: "never" }]],
   use: {
     channel: process.env.E2E_BROWSER_CHANNEL || "chrome",
+    /* WebGL por software: o Chrome headless desta máquina não tem GPU, e
+       sem WebGL o MapLibre não desenha (o app cai em "Sem mapa agora" e o
+       rastreio não mostra o marcador). Num aparelho de verdade há GPU. */
+    launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] },
     locale: "pt-BR",
     timezoneId: "America/Sao_Paulo",
     screenshot: "on",

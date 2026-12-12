@@ -46,7 +46,11 @@ const PG = env("E2E_POSTGRES_CONTAINER", `${PROJECT}-postgres-1`)
 
 export const PICKUP = { country: "BR", postal_code: "37500-014", region: "MG", locality: "Itajubá", line1: "Av. BPS, 1303", recipient: "Balcão da loja E2E" }
 const OPERATOR = { email: "operador.app.e2e@sellvex.local", password: "operador-app-e2e-123", name: "Operador App E2E" }
-const CDL = { email: "cdl.app.e2e@sellvex.local", password: "cdl-app-e2e-123", name: "Equipe Rede App E2E" }
+/* Uma conta de CDL por organização: o dev-idp prende a conta à
+   organização em que nasceu e não a muda depois. Quando o prepare-stack
+   escolhe outra loja (outra organização), a conta antiga daria "credential
+   bound to another organization" e a CDL não leria o entregador. */
+const cdlFor = (org: string) => ({ email: `cdl.app.e2e+${org.slice(-12)}@sellvex.local`, password: "cdl-app-e2e-123", name: "Equipe Rede App E2E" })
 const REGIME = "e2e-app-por-corrida"
 const FLEET = "Frota E2E app entregas"
 
@@ -102,7 +106,11 @@ async function main() {
 
   step("logins")
   const operatorTok = await user(OPERATOR, "platform_operator")
+  const CDL = cdlFor(org)
   let cdlTok = await user(CDL, "store_member", org)
+  if (claims(cdlTok).sellvex_organization_id !== org) {
+    throw new Error(`${CDL.email} está presa à organização ${claims(cdlTok).sellvex_organization_id}, não a ${org}`)
+  }
   const seller = await token(state.seller.client, state.seller.secret)
 
   step("filiações")
