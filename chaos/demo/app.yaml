@@ -1,0 +1,58 @@
+# App de demonstração para validar a bateria num cluster local (kind),
+# configurada como as do Sellvex: 2 réplicas espalhadas, PDB, HPA por CPU
+# (60%) e VPA só de memória em InPlaceOrRecreate. hpa-example é a imagem
+# do tutorial oficial do HPA: cada requisição gasta CPU de verdade.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: demo, labels: { app.kubernetes.io/name: demo } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app.kubernetes.io/name: demo } }
+  template:
+    metadata: { labels: { app.kubernetes.io/name: demo } }
+    spec:
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app.kubernetes.io/name: demo } } }
+      containers:
+        - name: demo
+          image: registry.k8s.io/hpa-example
+          ports: [{ name: http, containerPort: 80 }]
+          readinessProbe: { httpGet: { path: /, port: http }, periodSeconds: 2 }
+          resources:
+            requests: { cpu: 200m, memory: 64Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: demo }
+spec:
+  selector: { app.kubernetes.io/name: demo }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: demo }
+spec:
+  maxUnavailable: 1
+  selector: { matchLabels: { app.kubernetes.io/name: demo } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: demo }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: demo }
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata: { name: demo }
+spec:
+  targetRef: { apiVersion: apps/v1, kind: Deployment, name: demo }
+  updatePolicy: { updateMode: InPlaceOrRecreate }
+  resourcePolicy:
+    containerPolicies:
+      - { containerName: "*", controlledResources: [memory], minAllowed: { memory: 32Mi }, maxAllowed: { memory: 512Mi } }
