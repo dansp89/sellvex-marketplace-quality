@@ -1,7 +1,11 @@
 /* Semeia lojas de carga até um total, por clonagem de lojas-molde.
  *
  *   bun datasets/carga/seed.ts <total_de_lojas>      # ex.: 200, 2000, 20000, 120000
+ *   bun datasets/carga/seed.ts --lojas 200 --produtos 1000   # N lojas com M produtos cada
  *   bun datasets/carga/seed.ts --remove              # apaga tudo o que foi criado
+ *
+ * Com --produtos, cada loja é ampliada até M produtos copiando os próprios
+ * produtos clonados (carga.ampliar em clone.sql), com sufixo " n<c>".
  *
  * Converge: roda de novo com o mesmo total e não faz nada; com um total
  * maior acrescenta só a diferença. Lojas-molde: as cinco lojas do
@@ -56,8 +60,11 @@ function main() {
     console.log(`lojas de carga removidas em ${((performance.now() - t0) / 1000).toFixed(1)} s`)
     return
   }
-  const total = Number(process.argv[2])
-  if (!Number.isInteger(total) || total < 1 || total > 200_000) throw new Error("uso: bun datasets/carga/seed.ts <total 1..200000> | --remove")
+  const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined }
+  const total = Number(arg("--lojas") ?? process.argv[2])
+  const produtos = arg("--produtos") ? Number(arg("--produtos")) : 0
+  if (!Number.isInteger(total) || total < 1 || total > 200_000) throw new Error("uso: bun datasets/carga/seed.ts [--lojas] <1..200000> [--produtos <M>] | --remove")
+  if (!Number.isInteger(produtos) || produtos < 0 || produtos > 100_000) throw new Error("--produtos: inteiro 0..100000")
 
   psql("", readFileSync(join(here, "clone.sql"), "utf8"))
   const ids = MOLDES.map((n) => psql(`select id from stores.stores where name='${n}' and id not in (select store_id from carga.lojas)`))
@@ -73,8 +80,18 @@ function main() {
     const s = (performance.now() - t0) / 1000
     process.stdout.write(`\r${to}/${total} lojas · ${s.toFixed(0)} s · ${(feitas / s).toFixed(0)} lojas/s   `)
   }
+  let ampliados = 0
+  if (produtos) {
+    const passo = Math.max(1, Math.floor(LOTE / Math.max(1, produtos / 20)))
+    for (let from = 1; from <= total; from += passo) {
+      const to = Math.min(total, from + passo - 1)
+      ampliados += Number(psql(`select carga.ampliar(${from}, ${to}, ${produtos})`))
+      const s = (performance.now() - t0) / 1000
+      process.stdout.write(`\r${to}/${total} lojas ampliadas a ${produtos} produtos · ${ampliados} novos · ${s.toFixed(0)} s   `)
+    }
+  }
   const segundos = (performance.now() - t0) / 1000
-  if (feitas) {
+  if (feitas || ampliados) {
     psql("vacuum analyze organizations.organizations, organizations.accounts, stores.stores, controlplane.placements, controlplane.module_installations, catalog.categories, catalog.products, catalog.variants, catalog.product_categories, inventory.warehouses, inventory.stock_positions, inventory.movements, pricing.price_lists, pricing.price_entries, listings.listings")
   }
   console.log()
@@ -86,6 +103,9 @@ function main() {
     variantes_na_base: conta("catalog.variants"),
     listagens_na_base: conta("listings.listings"),
     criadas_nesta_rodada: feitas,
+    produtos_por_loja_alvo: produtos || null,
+    produtos_acrescentados: ampliados,
+    produtos_em_lojas_de_carga: Number(psql("select count(*) from catalog.products p join carga.lojas l on l.store_id = p.store_id")),
     segundos_de_semeadura: Number(segundos.toFixed(1)),
     lojas_por_segundo: feitas ? Number((feitas / segundos).toFixed(1)) : null,
     banco_bytes: Number(psql("select pg_database_size('sellvex')")),
@@ -93,7 +113,7 @@ function main() {
     medido_em: new Date().toISOString(),
   }
   mkdirSync(join(here, ".tmp"), { recursive: true })
-  writeFileSync(join(here, ".tmp", `seed-${total}.json`), JSON.stringify(r, null, 2))
+  writeFileSync(join(here, ".tmp", `seed-${total}${produtos ? `x${produtos}` : ""}.json`), JSON.stringify(r, null, 2))
   console.log(JSON.stringify({ ...r, tabelas_bytes: undefined }, null, 2))
 }
 
