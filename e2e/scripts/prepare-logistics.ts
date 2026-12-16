@@ -95,7 +95,7 @@ async function main() {
   const wanted = [
     { id: state.seller.client, secret: state.seller.secret, subject: state.seller.client, actor_type: "store_member", scopes: [],
       store_id: storeId, organization_id: orgId, name: "Lojista E2E" },
-    { id: CDL.client, secret: CDL.secret, subject: CDL.client, actor_type: "store_member", scopes: [], organization_id: orgId, name: "Equipe CDL E2E" },
+    { id: CDL.client, secret: CDL.secret, subject: CDL.client, actor_type: "store_member", scopes: [], organization_id: orgId, name: "Equipe Rede E2E" },
     { id: OPERATOR.client, secret: OPERATOR.secret, subject: OPERATOR.client, actor_type: "platform_operator", scopes: operatorScopes, name: "Operador E2E" },
     { id: COURIER.client, secret: COURIER.secret, subject: COURIER.client, actor_type: "courier", scopes: [], name: COURIER.name },
   ]
@@ -141,10 +141,10 @@ async function main() {
      loja; ela passa para a organização atual. Só a linha do próprio e2e
      (nome e CNPJ dele) é movida. */
   psql(`update cdl.cdls set organization_id='${orgId}', updated_at=now(), version=version+1
-        where tax_id='90381726000104' and name='CDL E2E Logística' and organization_id<>'${orgId}'
+        where tax_id='90381726000104' and name in ('Rede E2E Logística','CDL E2E Logística') and organization_id<>'${orgId}'
           and not exists (select 1 from cdl.cdls where organization_id='${orgId}')`)
   psql(`insert into cdl.cdls (id, organization_id, name, tax_id, status, created_at, updated_at, version)
-        select gen_random_uuid(), '${orgId}', 'CDL E2E Logística', '90381726000104', 'active', now(), now(), 1
+        select gen_random_uuid(), '${orgId}', 'Rede E2E Logística', '90381726000104', 'active', now(), now(), 1
         where not exists (select 1 from cdl.cdls where organization_id='${orgId}')
           and not exists (select 1 from cdl.cdls where tax_id='90381726000104')`)
 
