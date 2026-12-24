@@ -177,3 +177,72 @@ begin
 
     return (select count(*) from b);
 end $$;
+
+-- Ampliação: leva cada loja de carga a p_alvo produtos copiando os produtos
+-- dela mesma (já clonados da loja-molde) com ids novos. Cada cópia leva
+-- variantes, categorias, estoque (movimento + posição), preço e listagem;
+-- título, SKU e texto de busca ganham o sufixo " n<c>" para não colidirem
+-- (ux_variants__store_id_sku) e para a busca não ver duplicatas exatas.
+-- Idempotente: a loja marcada em carga.lojas.produtos não é ampliada de novo.
+alter table carga.lojas add column if not exists produtos integer;
+
+create or replace function carga.ampliar(p_from integer, p_to integer, p_alvo integer) returns bigint
+language plpgsql as $$
+begin
+    create temp table bp on commit drop as
+        with base as (
+            select l.store_id, p.id as pid,
+                   row_number() over (partition by l.store_id order by p.id) as rn,
+                   count(*) over (partition by l.store_id) as n
+            from carga.lojas l join catalog.products p on p.store_id = l.store_id
+            where l.seq between p_from and p_to and l.produtos is null)
+        select b.store_id, b.pid, c, uuidv7() as new_pid
+        from base b, generate_series(1, greatest(0, ceil((p_alvo - b.n)::numeric / b.n))::int) c
+        where (c - 1) * b.n + b.rn <= p_alvo - b.n;
+    create index on bp (pid, c);
+    analyze bp;
+
+    create temp table bv on commit drop as
+        select bp.c, bp.new_pid, v.id as old, uuidv7() as new
+        from bp join catalog.variants v on v.product_id = bp.pid;
+    create index on bv (old, c);
+    analyze bv;
+
+    insert into catalog.products (id, store_id, organization_id, title, description, status, published_at,
+                                  created_at, updated_at, version, brand)
+    select bp.new_pid, p.store_id, p.organization_id, p.title || ' n' || bp.c, p.description, p.status, p.published_at,
+           now(), now(), p.version, p.brand
+    from bp join catalog.products p on p.id = bp.pid;
+
+    insert into catalog.variants (id, product_id, store_id, sku, title, created_at)
+    select bv.new, bv.new_pid, v.store_id, v.sku || '-n' || bv.c, v.title, now()
+    from bv join catalog.variants v on v.id = bv.old;
+
+    insert into catalog.product_categories (product_id, category_id, store_id)
+    select bp.new_pid, pc.category_id, pc.store_id
+    from bp join catalog.product_categories pc on pc.product_id = bp.pid;
+
+    insert into inventory.stock_positions (warehouse_id, variant_id, store_id, on_hand, reserved, created_at, updated_at)
+    select sp.warehouse_id, bv.new, sp.store_id, sp.on_hand, sp.reserved, now(), now()
+    from bv join inventory.stock_positions sp on sp.variant_id = bv.old;
+
+    insert into inventory.movements (store_id, warehouse_id, variant_id, kind, on_hand_delta, reserved_delta,
+                                     reference, reason, actor_id, occurred_at)
+    select m.store_id, m.warehouse_id, bv.new, m.kind, m.on_hand_delta, m.reserved_delta, m.reference,
+           m.reason, m.actor_id, now()
+    from bv join inventory.movements m on m.variant_id = bv.old;
+
+    insert into pricing.price_entries (price_list_id, store_id, variant_id, price_amount, created_at, updated_at)
+    select e.price_list_id, e.store_id, bv.new, e.price_amount, now(), now()
+    from bv join pricing.price_entries e on e.variant_id = bv.old;
+
+    insert into listings.listings (store_id, product_id, organization_id, title, listed, search_text, version, listed_at, updated_at)
+    select l.store_id, bp.new_pid, l.organization_id, l.title || ' n' || bp.c, l.listed, l.search_text || ' n' || bp.c,
+           l.version, l.listed_at, now()
+    from bp join listings.listings l on l.store_id = bp.store_id and l.product_id = bp.pid;
+
+    update carga.lojas l set produtos = (select count(*) from catalog.products p where p.store_id = l.store_id)
+    where l.seq between p_from and p_to and l.produtos is null;
+
+    return (select count(*) from bp);
+end $$;
