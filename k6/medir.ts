@@ -9,7 +9,7 @@
  * marcado `gerador_saturado` e não conta (08 §131).
  *
  * Isolamento: o k6 roda em contêiner com --cpuset-cpus K6_CPUS (padrão 6,7);
- * os contêineres sellvex-minimal-* são presos a SUT_CPUS (padrão 0-5) com
+ * os contêineres <CARGA_COMPOSE_PROJECT>-* são presos a SUT_CPUS (padrão 0-5) com
  * `docker update` durante a medição e devolvidos a 0-7 no fim.
  *
  * Por degrau: RPS obtido, p50/p95/p99 total e por endpoint, erro, bytes por
@@ -31,7 +31,12 @@ const OUT = resolve(here, "../reports/data", DIA)
 const K6_CPUS = process.env.K6_CPUS || "6,7"
 const SUT_CPUS = process.env.SUT_CPUS || "0-5"
 const DURACAO = Number(process.env.DURACAO || 20)
+/* O projeto compose medido; ver CARGA_COMPOSE_PROJECT em preparar.ts. */
+const PROJECT = process.env.CARGA_COMPOSE_PROJECT || "sellvex-minimal"
 const K6_IMG = "grafana/k6:0.57.0"
+/* K6_LOCAL=1: o k6 instalado na máquina, preso a K6_CPUS com taskset, em
+   vez do contêiner (sem baixar a imagem). A CPU dele vem de /proc. */
+const K6_LOCAL = process.env.K6_LOCAL === "1"
 
 type Cenario = { classe: string; orcamento_p95_ms: number; degraus: number[] }
 export const CENARIOS: Record<string, Cenario> = {
@@ -49,14 +54,19 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 function containers(): Record<string, string> {
   const r: Record<string, string> = {}
-  for (const l of sh("docker", ["ps", "--no-trunc", "--filter", "name=sellvex-minimal-", "--format", "{{.Names}} {{.ID}}"]).split("\n")) {
+  for (const l of sh("docker", ["ps", "--no-trunc", "--filter", `name=${PROJECT}-`, "--format", "{{.Names}} {{.ID}}"]).split("\n")) {
     const [n, id] = l.split(" ")
-    r[n!.replace(/^sellvex-minimal-|-1$/g, "")] = id!
+    r[n!.replace(new RegExp(`^${PROJECT}-|-1$`, "g"), "")] = id!
   }
   return r
 }
 const cg = (id: string) => `/sys/fs/cgroup/system.slice/docker-${id}.scope`
 function cpuUsec(id: string): number {
+  if (id.startsWith("pid:")) {
+    // utime + stime (campos 14 e 15) em ticks de 1/100 s
+    const f = readFileSync(`/proc/${id.slice(4)}/stat`, "utf8").split(") ")[1]!.split(" ")
+    return (Number(f[11]) + Number(f[12])) * 10_000
+  }
   const m = /usage_usec (\d+)/.exec(readFileSync(join(cg(id), "cpu.stat"), "utf8"))
   return Number(m![1])
 }
@@ -66,7 +76,7 @@ function ips(): Record<string, string> {
   const r: Record<string, string> = {}
   for (const l of sh("docker", ["inspect", "-f", "{{.Name}} {{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}", ...Object.values(containers())]).split("\n")) {
     const [n, ip] = l.split(" ")
-    r[ip!] = n!.replace(/^\/sellvex-minimal-|-1$/g, "")
+    r[ip!] = n!.replace(new RegExp(`^/${PROJECT}-|-1$`, "g"), "")
   }
   return r
 }
@@ -108,13 +118,18 @@ const k6Cpus = K6_CPUS.split(",").length
 
 async function degrau(cen: string, taxa: number, ids: Record<string, string>, mapa: Record<string, string>) {
   const nome = `carga-k6-${cen}-${taxa}-${Date.now()}`
-  const saida = `/k6/.tmp/${nome}.json`
+  const saida = K6_LOCAL ? join(here, ".tmp", `${nome}.json`) : `/k6/.tmp/${nome}.json`
   psql("select pg_stat_statements_reset()")
   const db0 = dbStat(), cpu0 = Object.fromEntries(Object.entries(ids).map(([n, id]) => [n, cpuUsec(id)]))
   const ob0 = outboxPendente()
   const t0 = performance.now()
   const vusMax = cen === "checkout" ? Math.max(50, taxa * 4) : Math.max(100, Math.ceil(taxa * 0.5))
-  const p = spawn("docker", ["run", "--rm", "--name", nome, "--network", "host", "--cpuset-cpus", K6_CPUS, "-u", String(process.getuid!()),
+  const p = K6_LOCAL
+    ? spawn("taskset", ["-c", K6_CPUS, "k6", "run", "-q", "--no-thresholds", "cenarios.js"], {
+      cwd: here, stdio: ["ignore", "ignore", "pipe"],
+      env: { ...process.env, CENARIO: cen, TAXA: String(taxa), DURACAO: String(DURACAO), VUS_MAX: String(vusMax), SAIDA: saida },
+    })
+    : spawn("docker", ["run", "--rm", "--name", nome, "--network", "host", "--cpuset-cpus", K6_CPUS, "-u", String(process.getuid!()),
     "-v", `${here}:/k6`, "-w", "/k6", "-e", `CENARIO=${cen}`, "-e", `TAXA=${taxa}`, "-e", `DURACAO=${DURACAO}`, "-e", `VUS_MAX=${vusMax}`, "-e", `SAIDA=${saida}`,
     K6_IMG, "run", "-q", "--no-thresholds", "cenarios.js"], { stdio: ["ignore", "ignore", "pipe"] })
   let err = ""
@@ -129,7 +144,7 @@ async function degrau(cen: string, taxa: number, ids: Record<string, string>, ma
   while (!acabou) {
     await sleep(1000)
     if (!k6Id) {
-      try { k6Id = sh("docker", ["inspect", "-f", "{{.Id}}", nome]); k6Cpu0 = cpuUsec(k6Id); k6Prev = k6Cpu0; k6PrevT = performance.now() } catch {}
+      try { k6Id = K6_LOCAL ? `pid:${p.pid}` : sh("docker", ["inspect", "-f", "{{.Id}}", nome]); k6Cpu0 = cpuUsec(k6Id); k6Prev = k6Cpu0; k6PrevT = performance.now() } catch {}
     } else {
       try {
         const u = cpuUsec(k6Id), t = performance.now()

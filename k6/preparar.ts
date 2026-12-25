@@ -33,9 +33,17 @@ const QUENTES = Number(process.env.CARGA_QUENTES || 20)
 const ENTREGADORES = Number(process.env.CARGA_ENTREGADORES || 10)
 const CONTROL = "http://localhost:8080", COMMERCE = "http://localhost:8082", TRANSACTION = "http://localhost:8083", IDP = "http://localhost:9000"
 const ISSUER = "http://dev-idp:9000"
-const CORE_COMPOSE = resolve(here, "../../sellvex-marketplace-core/deploy/compose/compose.yaml")
+/* A stack medida: a do compose do core (sellvex-minimal, padrão) ou outra,
+   como a do devkit:
+     CARGA_COMPOSE_PROJECT=sellvex-devkit \
+     CARGA_COMPOSE_FILE=../sellvex-marketplace-devkit/compose/compose.yaml \
+     CARGA_BASE_CLIENTS=../sellvex-marketplace-devkit/seeds/dev-idp-clients.json */
+export const PROJECT = process.env.CARGA_COMPOSE_PROJECT || "sellvex-minimal"
+const CORE_COMPOSE = resolve(process.env.CARGA_COMPOSE_FILE || resolve(here, "../../sellvex-marketplace-core/deploy/compose/compose.yaml"))
 const E2E_CLIENTS = resolve(here, "../e2e/.tmp/dev-idp-clients.json")
-const BASE_CLIENTS = existsSync(E2E_CLIENTS) ? E2E_CLIENTS : join(dirname(CORE_COMPOSE), "dev-idp-clients.json")
+const BASE_CLIENTS = process.env.CARGA_BASE_CLIENTS
+  ? resolve(process.env.CARGA_BASE_CLIENTS)
+  : existsSync(E2E_CLIENTS) ? E2E_CLIENTS : join(dirname(CORE_COMPOSE), "dev-idp-clients.json")
 const SEGREDO = "carga-k6-local-only"
 
 function montarDevIdp(arquivo: string) {
@@ -44,7 +52,7 @@ function montarDevIdp(arquivo: string) {
   // --force-recreate: o dev-idp lê os clientes só ao iniciar, e o caminho
   // montado é sempre o mesmo. Sem recriar, depois de semear de novo ele
   // seguia emitindo tokens com os store_id das lojas apagadas (404 em tudo).
-  execFileSync("docker", ["compose", "-p", "sellvex-minimal", "-f", CORE_COMPOSE, "-f", override, "up", "-d", "--no-build", "--no-deps", "--force-recreate", "dev-idp"], {
+  execFileSync("docker", ["compose", "-p", PROJECT, "-f", CORE_COMPOSE, "-f", override, "up", "-d", "--no-build", "--no-deps", "--force-recreate", "dev-idp"], {
     stdio: "inherit", env: { ...process.env, SELLVEX_POSTGRES_PORT: "55432", SELLVEX_VALKEY_PORT: "56379", SELLVEX_WORKER_PORT: "58081" },
   })
 }
@@ -71,12 +79,14 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function main() {
   if (process.argv[2] === "--restaurar") {
-    if (!existsSync(E2E_CLIENTS)) throw new Error("sem arquivo de clientes do e2e para restaurar")
+    /* Fora da stack do core, restaurar é recriar o dev-idp sem override. */
     const o = resolve(here, "../e2e/.tmp/compose.override.yaml")
-    execFileSync("docker", ["compose", "-p", "sellvex-minimal", "-f", CORE_COMPOSE, "-f", o, "up", "-d", "--no-build", "--no-deps", "dev-idp"], {
+    const files = PROJECT === "sellvex-minimal" ? ["-f", CORE_COMPOSE, "-f", o] : ["-f", CORE_COMPOSE]
+    if (PROJECT === "sellvex-minimal" && !existsSync(E2E_CLIENTS)) throw new Error("sem arquivo de clientes do e2e para restaurar")
+    execFileSync("docker", ["compose", "-p", PROJECT, ...files, "up", "-d", "--no-build", "--no-deps", "--force-recreate", "dev-idp"], {
       stdio: "inherit", env: { ...process.env, SELLVEX_POSTGRES_PORT: "55432", SELLVEX_VALKEY_PORT: "56379", SELLVEX_WORKER_PORT: "58081" },
     })
-    console.log("dev-idp de volta ao override do e2e")
+    console.log(`dev-idp de ${PROJECT} restaurado`)
     return
   }
   const lojas = psql(`select seq, store_id, organization_id from carga.lojas where seq <= ${QUENTES} order by seq`).split("\n").map((l) => {

@@ -21,7 +21,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const here = dirname(fileURLToPath(import.meta.url))
-const PG = process.env.CARGA_POSTGRES_CONTAINER || "sellvex-minimal-postgres-1"
+const PG = process.env.CARGA_POSTGRES_CONTAINER || `${process.env.CARGA_COMPOSE_PROJECT || "sellvex-minimal"}-postgres-1`
 const MOLDES = ["Lar Bonito", "Trilha Viva", "SomDireto", "Cozinha Boa", "Brincar"]
 const LOTE = Number(process.env.CARGA_LOTE || 1000)
 
